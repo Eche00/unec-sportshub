@@ -38,7 +38,6 @@ function NoTeam() {
       </div>
       <div className="flex flex-col gap-[4px] text-center">
         <p className="text-[20px] text-[var(--foreground)]">No teams yet</p>
-        <p className="text-[var(--muted)] text-[14px] font-medium">When you get accepted in a team your stats will appear here</p>
       </div>
     </div>
   );

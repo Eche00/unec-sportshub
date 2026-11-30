@@ -3,6 +3,9 @@
 import React, { useState } from "react";
 import CreateTeamCta from "./CreateTeamCta";
 import { useRouter } from "next/navigation";
+import useTeamInfo from "@/utils/logics/useteaminfo";
+import Loader from "@/components/ui/Loader";
+import NoTeam from "@/components/ui/NoTeam";
 
 interface Team {
   id: number;
@@ -25,7 +28,7 @@ export const teams: Team[] = [
 function page() {
   const router = useRouter();
   const [showTeam, setShowTeam] = useState<boolean>(true);
-
+  const { teams, isLoading } = useTeamInfo();
   return (
     <main className="relative min-h-screen text-white">
       {/* cta  */}
@@ -53,16 +56,24 @@ function page() {
             </svg>
           </span>
         </div>
-        <div className="flex flex-col gap-[8px] w-full ">
-          {teams.map((team) => (
-            <div onClick={() => router.push(`/teams/${team.name}`)} key={team.id} className="p-[12px] border-b border-[#18191B] flex items-center gap-[16px]">
-              <img src={team.image || "/logo.png"} alt="" className="w-[24px] h-[24px] object-cover rounded-full" />
-              <p className="text-white text-[14px] flex flex-col gap-[2px]">
-                {team.name}
-                <span className="text-[var(--muted)] text-[12px] ">{team.acronym}</span>
-              </p>
+        <div className="flex flex-col gap-[8px] w-full">
+          {isLoading ? (
+            <Loader />
+          ) : teams.length === 0 ? (
+            <div className="w-full min-w-0 pt-20">
+              <NoTeam />
             </div>
-          ))}
+          ) : (
+            teams.map((team) => (
+              <div onClick={() => router.push(`/teams/${encodeURIComponent(team.id)}`)} key={team.id} className="p-[12px] border-b border-[#18191B] flex items-center gap-[16px] cursor-pointer">
+                <img src={team.logo || "/logo.png"} alt="" className="w-[24px] h-[24px] object-cover rounded-full" />
+                <p className="text-white text-[14px] flex flex-col gap-[2px]">
+                  {team.name}
+                  <span className="text-[var(--muted)] text-[12px]">{team.shortName}</span>
+                </p>
+              </div>
+            ))
+          )}
         </div>
       </section>
     </main>

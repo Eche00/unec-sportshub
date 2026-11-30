@@ -13,7 +13,7 @@ function CreateTeamCta() {
             Join a team,compete in tournaments,win <br /> trophies.
           </p>
         </div>
-        <button className="w-fit px-5 py-3 rounded-[18px] flex items-center justify-center bg-white text-black text-[12px] font-medium cursor-pointer flex items-center gap-[8px]" onClick={() => router.push("/get-started")}>
+        <button className="w-fit px-5 py-3 rounded-[18px] flex items-center justify-center bg-white text-black text-[12px] font-medium cursor-pointer flex items-center gap-[8px]" onClick={() => router.push("/teams/create")}>
           Join team
           <span>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">

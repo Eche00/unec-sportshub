@@ -8,11 +8,70 @@ import React, { useState } from "react";
 import { useAuth } from "@/utils/logics/auth";
 import { useRouter } from "next/navigation";
 import { usePlayerInfo } from "@/utils/logics/playerinfo";
+import useTeamInfo from "@/utils/logics/useteaminfo";
+import toast from "react-hot-toast";
 
 function page() {
   const [step, setStep] = useState(0);
+  const [teamName, setTeamName] = useState("");
+  const [shortName, setShortName] = useState("");
+  const [school, setSchool] = useState("");
+  const [gender, setGender] = useState<"male" | "female" | "">("");
+  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+  const [submitError, setSubmitError] = useState("");
+
+  const { createTeam, addPlayersToTeam, isCreating } = useTeamInfo();
+
   const router = useRouter();
   const { filteredPlayers, isLoading, error, filters, setFilters } = usePlayerInfo();
+  const togglePlayer = (playerId: string) => {
+    setSelectedPlayers((prev) => (prev.includes(playerId) ? prev.filter((id) => id !== playerId) : [...prev, playerId]));
+  };
+  const handleCreateTeam = async () => {
+    if (!teamName.trim()) {
+      toast.error("Enter a team name.");
+      setStep(0);
+      return;
+    }
+
+    if (!shortName.trim()) {
+      toast.error("Enter a team short name.");
+      setStep(0);
+      return;
+    }
+
+    if (shortName.trim().length > 4) {
+      toast.error("Team short name cannot exceed 4 characters.");
+      setStep(0);
+      return;
+    }
+
+    if (!school.trim()) {
+      toast.error("Enter the school name.");
+      setStep(0);
+      return;
+    }
+
+    if (!gender) {
+      toast.error("Select a gender category.");
+      setStep(0);
+      return;
+    }
+
+    try {
+      const teamId = await createTeam({ name: teamName, shortName, school, gender });
+
+      if (selectedPlayers.length > 0) {
+        await addPlayersToTeam(teamId, selectedPlayers);
+      }
+
+      toast.success("Team created successfully!");
+      router.push("/teams");
+    } catch (err) {
+      console.error("Error creating team:", err);
+      toast.error(err instanceof Error ? err.message : "Unable to create team.");
+    }
+  };
   return (
     <div className=" bg-linear-to-b from-[var(--primary)] via-[var(--background)] via-15% to-[var(--background)] py-10">
       {/* header */}
@@ -87,45 +146,21 @@ function page() {
                 </svg>
               </span>
             </div>
-            <Input
-              label="Team name"
-              type="text"
-              name="name"
-              placeholder="ENFORCERS"
-              // value={profileData.name}
-              // onChange={handleChange}
-              required
-            />
+            <Input label="Team name" type="text" name="name" placeholder="ENFORCERS" value={teamName} onChange={(e) => setTeamName(e.target.value)} required />
             <section>
-              <Input
-                label="Team short name"
-                type="text"
-                name="name"
-                placeholder="ENF"
-                // value={profileData.name}
-                // onChange={handleChange}
-                required
-              />
+              <Input label="Team short name" type="text" name="shortName" placeholder="ENF" value={shortName} onChange={(e) => setShortName(e.target.value.slice(0, 4))} required />
               <span className=" text-[var(--muted)] text-[12px]">Maximum of 4 letters</span>
             </section>
             <section>
-              <Input
-                label="School"
-                type="text"
-                name="name"
-                placeholder="UNEC/ESUT..."
-                // value={profileData.name}
-                // onChange={handleChange}
-                required
-              />
+              <Input label="School" type="text" name="school" placeholder="UNEC/ESUT..." value={school} onChange={(e) => setSchool(e.target.value)} required />
               <span className=" text-[var(--muted)] text-[12px]">School where team is located.</span>
             </section>
             <section>
               <Select
                 label="Gender category"
                 name="gender"
-                // value={profileData.gender}
-                // onChange={handleChange}
+                value={gender}
+                onChange={(e) => setGender(e.target.value as "male" | "female")}
                 placeholder="Male/Female..."
                 options={[
                   { label: "Male", value: "male" },
@@ -137,6 +172,7 @@ function page() {
           </section>
         </section>
       )}
+      {submitError && <p className="w-[90%] mx-auto text-center text-red-500 text-sm mb-3">{submitError}</p>}
       {step === 1 && (
         <section className="w-[90%] mx-auto pb-20">
           {/* search  */}
@@ -164,7 +200,10 @@ function page() {
           {/* players  */}
           <div className="flex flex-col gap-[8px] w-full">
             {filteredPlayers.map((player) => (
-              <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="p-[12px] bg-[#141414] rounded-xl flex items-center justify-between">
+              <div
+                onClick={() => togglePlayer(player.uid)}
+                key={player.uid}
+                className={`p-[12px] bg-[#141414] rounded-xl flex items-center justify-between cursor-pointer ${selectedPlayers.includes(player.uid) ? "border border-[var(--primary)]" : "border border-transparent"}`}>
                 <div className=" flex items-center  gap-[8px]">
                   <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="w-[32px] h-[32px] object-cover rounded-full" />
                   <p className="text-white text-[18px] ">{player.shirtNumber}</p>
@@ -174,19 +213,22 @@ function page() {
                   </p>
                 </div>
                 <div>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M12.001 7.33325V16.6679" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
-                    <path d="M16.6677 12.0012H7.33301" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
-                  </svg>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M7.33301 12.8395L9.05689 14.6379C9.50134 15.1016 9.72356 15.3334 9.9997 15.3334C10.2758 15.3334 10.4981 15.1016 10.9425 14.6379L16.6663 8.66675"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke="#008000"
-                    />
-                  </svg>
+                  {selectedPlayers.includes(player.uid) ? (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path
+                        d="M7.33301 12.8395L9.05689 14.6379C9.50134 15.1016 9.72356 15.3334 9.9997 15.3334C10.2758 15.3334 10.4981 15.1016 10.9425 14.6379L16.6663 8.66675"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        stroke="#008000"
+                      />
+                    </svg>
+                  ) : (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <path d="M12.001 7.33325V16.6679" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+                      <path d="M16.6677 12.0012H7.33301" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+                    </svg>
+                  )}
                 </div>
               </div>
             ))}
@@ -202,8 +244,8 @@ function page() {
       ) : (
         <div className="fixed bottom-4 left-0 w-full gap-2">
           <div className="flex flex-col">
-            <Button type="button" variant="primary" disabled={isLoading} className=" !w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
-              {isLoading ? <div className="w-5 h-5 border-t-2 border-[var(--primary-foreground)] rounded-full animate-spin" /> : "Confirm"}
+            <Button type="button" variant="primary" disabled={isLoading || isCreating} onClick={handleCreateTeam} className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
+              {isCreating ? <div className="w-5 h-5 border-t-2 border-[var(--primary-foreground)] rounded-full animate-spin" /> : "Confirm"}
             </Button>
             <span className=" w-[90%] mx-auto text-center backdrop-blur-md text-[var(--primary)] py-3">Do this later</span>
           </div>
