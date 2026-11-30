@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
 import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc, query, orderBy, DocumentData } from "firebase/firestore";
-
 import toast from "react-hot-toast";
 import { db } from "@/lib/firebase";
 import { useUserInfo } from "./userinfo";
@@ -17,41 +15,28 @@ export type Team = { id: string; name: string; played: number; won: number; draw
 
 export type KnockoutSettings = {
   currentRound: "Round of 32" | "Round of 16" | "Quarter Final" | "Semi Final" | "Third Place" | "Final";
-
   editingRound?: "Round of 32" | "Round of 16" | "Quarter Final" | "Semi Final" | "Third Place" | "Final";
-
   thirdPlace: boolean;
   twoLegged: boolean;
 };
+
 export type DrawMatch = {
   id: string;
-
   round: "Round of 32" | "Round of 16" | "Quarter Final" | "Semi Final" | "Third Place" | "Final";
-
   position: number;
-
   teamA?: Team | null;
   teamB?: Team | null;
-
   winner?: Team | null;
-
   matchId?: string;
-
   nextMatchId?: string;
 };
 
-export type TournamentSettings = {
-  format: "league" | "knockout" | "group";
-  teamCount: number;
-  autoMatchups: boolean;
+export type TournamentSettings = { format: "league" | "knockout" | "group" | "customize"; teamCount: number; numberOfTeams?: number; numberOfLegs?: number; autoMatchups: boolean; knockout?: KnockoutSettings };
 
-  knockout?: KnockoutSettings;
-};
 export type Tournament = {
   id: string;
   name: string;
   createdBy: string;
-
   description?: string;
   location?: string;
   startDate?: string;
@@ -65,8 +50,7 @@ export type Tournament = {
   topScorers?: TopScorer[];
 };
 
-/* MATCH TYPE (ADDED) */
-
+/* MATCH TYPE */
 export type Matches = {
   id: string;
   createdBy: string;
@@ -101,7 +85,7 @@ export const getTournamentStage = (tournament: Tournament) => {
   return "Final Stage";
 };
 
-/* TYPES */
+/* CREATE PAYLOAD */
 
 type CreateTournamentPayload = { name: string; description?: string; location?: string; startDate?: string; endDate?: string; category?: "football" | "basketball" | "volleyball" | "tennis" | "chess"; settings?: TournamentSettings; teams?: Team[] };
 
@@ -118,9 +102,10 @@ const useTournamentInfo = () => {
   const [tournament, setTournament] = useState<Tournament | null>(null);
   const [search, setSearch] = useState("");
 
-  /* MATCH STATE (ADDED) */
+  /* MATCH STATE */
   const [matches, setMatches] = useState<Matches[]>([]);
 
+  /* TOURNAMENT FORM STATE */
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
@@ -129,10 +114,12 @@ const useTournamentInfo = () => {
   const [category, setCategory] = useState<"football" | "basketball" | "volleyball" | "tennis" | "chess">("football");
 
   const [format, setFormat] = useState("knockout");
-  const [teamCount, setTeamCount] = useState(8);
+  const [teamCount, setTeamCount] = useState(32);
   const [autoMatchups, setAutoMatchups] = useState(true);
 
-  const [teams, setTeams] = useState<Team[]>([]);
+  /* KNOCKOUT SETTINGS */
+  const [numberOfTeams, setNumberOfTeams] = useState(32);
+  const [numberOfLegs, setNumberOfLegs] = useState(2);
 
   const tournamentRef = collection(db, "tournaments");
   const matchesRef = collection(db, "matches");
@@ -148,7 +135,6 @@ const useTournamentInfo = () => {
       (snapshot) => {
         const data = snapshot.docs.map((item) => {
           const d = item.data() as Omit<Tournament, "id">;
-
           return { id: item.id, ...d };
         });
 
@@ -164,13 +150,14 @@ const useTournamentInfo = () => {
 
     return () => unsubscribe();
   }, []);
+
   const filteredTournaments = tournaments.filter((tournament) => {
-    const query = search.toLowerCase();
+    const searchQuery = search.toLowerCase();
 
-    return tournament.name?.toLowerCase().includes(query) || tournament.status?.toLowerCase().includes(query);
+    return tournament.name?.toLowerCase().includes(searchQuery) || tournament.status?.toLowerCase().includes(searchQuery);
   });
-  /* REALTIME LIST (MATCHES - ADDED) */
 
+  /* REALTIME LIST (MATCHES) */
   useEffect(() => {
     const q = query(matchesRef, orderBy("createdAt", "desc"));
 
@@ -179,7 +166,6 @@ const useTournamentInfo = () => {
       (snapshot) => {
         const data = snapshot.docs.map((item) => {
           const d = item.data() as Omit<Matches, "id">;
-
           return { id: item.id, ...d };
         });
 
@@ -195,7 +181,6 @@ const useTournamentInfo = () => {
   }, []);
 
   /* SINGLE TOURNAMENT */
-
   const getTournament = async (id: string) => {
     try {
       setLoading(true);
@@ -215,7 +200,6 @@ const useTournamentInfo = () => {
           const data = snap.data() as Omit<Tournament, "id">;
 
           setTournament({ id: snap.id, ...data });
-
           setLoading(false);
         },
         (error) => {
@@ -233,8 +217,7 @@ const useTournamentInfo = () => {
     }
   };
 
-  /* MATCH FUNCTIONS (ADDED) */
-
+  /* MATCH FUNCTIONS */
   const handleUpdateMatch = async (id: string, payload: Partial<Matches>) => {
     try {
       const ref = doc(db, "matches", id);
@@ -245,27 +228,7 @@ const useTournamentInfo = () => {
     }
   };
 
-  /* TEAM LOGIC */
-
-  const addTeam = (teamName: string) => {
-    const trimmed = teamName.trim();
-    if (!trimmed) return;
-
-    const exists = teams.some((t) => t.name.toLowerCase() === trimmed.toLowerCase());
-
-    if (exists) return toast.error("Team already exists");
-
-    if (teams.length >= teamCount) return toast.error("Team limit reached");
-
-    const newTeam: Team = { id: Date.now().toString(), name: trimmed, played: 0, won: 0, drawn: 0, lost: 0, goalsFor: 0, goalsAgainst: 0, points: 0 };
-
-    setTeams((prev) => [...prev, newTeam]);
-  };
-
-  const removeTeam = (index: number) => {
-    setTeams((prev) => prev.filter((_, i) => i !== index));
-  };
-
+  /* RESET FORM */
   const resetTournamentForm = () => {
     setName("");
     setDescription("");
@@ -274,46 +237,48 @@ const useTournamentInfo = () => {
     setEndDate("");
     setCategory("football");
     setFormat("knockout");
-    setTeamCount(8);
+    setTeamCount(32);
+    setNumberOfTeams(32);
+    setNumberOfLegs(2);
     setAutoMatchups(true);
-    setTeams([]);
   };
 
   /* CREATE TOURNAMENT */
-
   const createTournament = async (payload?: CreateTournamentPayload) => {
     try {
       setCreating(true);
+
       if (!userInfo?.uid) {
         toast.error("You must be logged in to create a tournament");
         return;
       }
+
+      const selectedFormat = payload?.settings?.format || format;
+      const selectedTeamCount = payload?.settings?.teamCount || teamCount;
+      const selectedNumberOfTeams = payload?.settings?.numberOfTeams || numberOfTeams;
+      const selectedNumberOfLegs = payload?.settings?.numberOfLegs || numberOfLegs;
+
+      const round = selectedNumberOfTeams === 32 ? "Round of 32" : selectedNumberOfTeams === 16 ? "Round of 16" : selectedNumberOfTeams === 8 ? "Quarter Final" : "Semi Final";
+
       const body = {
         name: payload?.name || name,
-        description: payload?.description || description,
-        location: payload?.location || location,
-        startDate: payload?.startDate || startDate,
-        endDate: payload?.endDate || endDate,
+        description: payload?.description ?? description,
+        location: payload?.location ?? location,
+        startDate: payload?.startDate ?? startDate,
+        endDate: payload?.endDate ?? endDate,
         category: payload?.category || category,
-        createdBy: userInfo?.uid,
-        status: "upcoming",
+        createdBy: userInfo.uid,
+        status: "upcoming" as const,
         settings: payload?.settings || {
-          format,
-          teamCount,
+          format: selectedFormat as TournamentSettings["format"],
+          teamCount: selectedTeamCount,
+          numberOfTeams: selectedNumberOfTeams,
+          numberOfLegs: selectedNumberOfLegs,
           autoMatchups,
-
-          ...(format === "knockout" && {
-            knockout: {
-              currentRound: teamCount === 32 ? "Round of 32" : teamCount === 16 ? "Round of 16" : teamCount === 8 ? "Quarter Final" : "Semi Final",
-
-              editingRound: teamCount === 32 ? "Round of 32" : teamCount === 16 ? "Round of 16" : teamCount === 8 ? "Quarter Final" : "Semi Final",
-
-              thirdPlace: true,
-              twoLegged: false,
-            },
-          }),
+          ...(selectedFormat === "knockout" && { knockout: { currentRound: round as KnockoutSettings["currentRound"], editingRound: round as KnockoutSettings["editingRound"], thirdPlace: true, twoLegged: selectedNumberOfLegs === 2 } }),
         },
-        teams: payload?.teams || teams,
+        /* teams will be selected from existing teams after tournament creation */
+        teams: [],
         createdAt: Date.now(),
       };
 
@@ -332,7 +297,6 @@ const useTournamentInfo = () => {
   };
 
   /* UPDATE */
-
   const editTournament = async (id: string, payload: Partial<Tournament>) => {
     try {
       setUpdating(true);
@@ -362,6 +326,7 @@ const useTournamentInfo = () => {
       toast.error("Failed to update tournament status");
     }
   };
+
   /* DELETE */
   const deleteTournament = async (id: string) => {
     try {
@@ -374,22 +339,24 @@ const useTournamentInfo = () => {
   };
 
   /* TEAM DELETE */
-  const deleteTeam = async (tournamentId: string, teamName: string) => {
+  const deleteTeam = async (tournamentId: string, teamId: string) => {
     try {
       const target = tournaments.find((t) => t.id === tournamentId);
 
       if (!target) return toast.error("Tournament not found");
 
-      const updatedTeams = target.teams.filter((t) => t.name !== teamName);
+      const updatedTeams = (target.teams || []).filter((team) => team.id !== teamId);
 
       await editTournament(tournamentId, { teams: updatedTeams });
 
-      toast.success("Team deleted");
+      toast.success("Team removed from tournament");
     } catch (error) {
       console.error(error);
-      toast.error("Failed to delete team");
+      toast.error("Failed to remove team");
     }
   };
+
+  /* TOP SCORERS */
   const addTopScorer = async (tournamentId: string, scorer: TopScorer) => {
     try {
       const target = tournaments.find((t) => t.id === tournamentId);
@@ -406,6 +373,7 @@ const useTournamentInfo = () => {
       toast.error("Failed");
     }
   };
+
   const updatePlayerStat = async (tournamentId: string, scorerId: string, stat: "goals" | "assists" | "yellowCards" | "redCards", action: "increment" | "decrement") => {
     try {
       const target = tournaments.find((t) => t.id === tournamentId);
@@ -424,6 +392,7 @@ const useTournamentInfo = () => {
       toast.error("Failed to update player");
     }
   };
+
   const deleteTopScorer = async (tournamentId: string, scorerId: string) => {
     try {
       const target = tournaments.find((t) => t.id === tournamentId);
@@ -437,8 +406,8 @@ const useTournamentInfo = () => {
       console.log(error);
     }
   };
-  /* EXPORT */
 
+  /* EXPORT */
   return {
     loading,
     creating,
@@ -451,7 +420,6 @@ const useTournamentInfo = () => {
     setTournament,
     setTournaments,
 
-    /* MATCH EXPORTS (ADDED) */
     matches,
     handleUpdateMatch,
 
@@ -477,18 +445,17 @@ const useTournamentInfo = () => {
     autoMatchups,
     setAutoMatchups,
 
-    teams,
-    setTeams,
-
-    addTeam,
-    removeTeam,
-    deleteTeam,
+    numberOfTeams,
+    setNumberOfTeams,
+    numberOfLegs,
+    setNumberOfLegs,
 
     getTournament,
     createTournament,
     editTournament,
     updateTournamentStatus,
     deleteTournament,
+    deleteTeam,
 
     resetTournamentForm,
 
