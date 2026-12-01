@@ -87,15 +87,9 @@ export function useTeamInfo() {
   /* listen to teams */
 
   useEffect(() => {
-    if (!userId) {
-      setTeams([]);
-      setIsLoading(false);
-      return;
-    }
+    const teamsQuery = universityId ? query(collection(db, "teams"), where("universityId", "==", universityId)) : query(collection(db, "teams"));
 
     setIsLoading(true);
-
-    const teamsQuery = universityId ? query(collection(db, "teams"), where("universityId", "==", universityId)) : query(collection(db, "teams"), where("createdBy", "==", userId));
 
     const unsubscribe = onSnapshot(
       teamsQuery,
@@ -114,8 +108,7 @@ export function useTeamInfo() {
     );
 
     return () => unsubscribe();
-  }, [userId, universityId, username]);
-
+  }, [universityId]);
   /* create team */
 
   const createTeam = useCallback(

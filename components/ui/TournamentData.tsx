@@ -29,7 +29,7 @@ function TournamentData({ tournament, tournamentMatches, sortedPlayers }: tourna
       {/* fixtures  */}
       <section className="w-[90%] mx-auto pb-5">
         <div className=" flex items-center justify-between py-5">
-          <p className="text-[var(--muted)] text-[14px] uppercase">All players</p>
+          <p className="text-[var(--muted)] text-[14px] uppercase">Fixtures</p>
           <span className="flex items-center gap-[8px] text-[12px] text-[var(--muted)]" onClick={() => router.push("/fixtures")}>
             See all
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">

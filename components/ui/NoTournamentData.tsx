@@ -19,7 +19,7 @@ function NoTournamentData() {
       </span>
       <div className="flex flex-col gap-[4px]">
         <p className=" text-[20px] text-white">Nothing to show yet</p>
-        <span className="text-[14px] text-[var(--muted)]">All league details will be displayed here</span>
+        <span className="text-[14px] text-[var(--muted)]">Details will be displayed here</span>
       </div>
     </div>
   );

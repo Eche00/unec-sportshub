@@ -10,7 +10,7 @@ function Publiclayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [openSideBar, setOpenSideBar] = useState<boolean>(false);
 
-  const hideHeader = pathname === "/players/all" || pathname === "/teams/all" || pathname.startsWith("/teams/") || pathname.startsWith("/tournaments/");
+  const hideHeader = pathname === "/players/all" || pathname === "/teams/all" || pathname === "/matches/create" || pathname.startsWith("/teams/") || pathname.startsWith("/tournaments/");
   return (
     <main>
       {!hideHeader && <Header openSideBar={openSideBar} setOpenSideBar={setOpenSideBar} />}
