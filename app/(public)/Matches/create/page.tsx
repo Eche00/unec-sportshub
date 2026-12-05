@@ -6,189 +6,185 @@ import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
+import useTeamInfo from "@/utils/logics/useteaminfo";
+import SelectTeam from "@/components/ui/SelectTeam";
+import SelectTournament from "@/components/ui/SelectTournament";
 
 function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const { tournaments } = useTournamentInfo();
+  const { teams, isLoading } = useTeamInfo();
+
+  const [selectTeam, setSelectTeam] = useState(false);
+  const [activeTeam, setActiveTeam] = useState<"A" | "B" | null>(null);
   const [step, setStep] = useState(0);
+  const [selectTournament, setSelectTournament] = useState(false);
 
   const { loading, teamA, setTeamA, teamB, setTeamB, category, setCategory, location, setLocation, date, setDate, time, setTime, status, setStatus, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } =
     useMatchesInfo(onClose);
+
+  const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
 
   useEffect(() => {
     if (tournamentId) {
       setUseTournament(true);
       setSelectedTournamentId(tournamentId);
     }
-  }, [tournamentId]);
+  }, [tournamentId, setUseTournament, setSelectedTournamentId]);
 
-  const isTournamentLocked = Boolean(selectedTournamentId);
-
-  const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
-
+  const isTournamentLocked = Boolean(tournamentId);
   return (
-    <section className=" bg-linear-to-b from-[var(--primary)] via-[var(--background)] via-15% to-[var(--background)] py-10">
+    <section className="py-10 w-[90%] mx-auto flex flex-col gap-4">
+      <div className="flex items-center justify-center">
+        <div className="flex items-center justify-center gap-3 py-2">
+          {[0].map((item) => (
+            <div key={item} className={`rounded-full transition-all duration-300 ${step === item ? "w-[64px] h-[8px] bg-white" : "w-[8px] h-[8px] bg-[#8C8C8C]"}`} />
+          ))}
+        </div>
+      </div>
       {/* header */}
-      <div className="text-center relative">
-        <button onClick={() => setStep(step - 1)} disabled={step === 0} className="absolute top-0 left-0 z-30 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M5.5 12.002H19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
-            <path d="M10.9999 18.002C10.9999 18.002 5.00001 13.583 5 12.0019C4.99999 10.4208 11 6.00195 11 6.00195" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
-          </svg>
-        </button>
-
-        <h2 className="text-[24px] font-medium tracking-tight text-[var(--foreground)]">
-          {step === 0 && "Tournament Name"}
-          {step === 1 && "Tournament Format"}
-          {step === 2 && "Number of Teams"}
-          {step === 3 && "Select Date & Venue"}
-          {step === 4 && "Upload Logo"}
-        </h2>
-        <Link href="/tournaments" aria-label="Back to get started" className="absolute top-0 right-0 z-30 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation">
+      <div className="text-center relative flex items-center justify-between">
+        <h2 className="text-[14px] font-medium tracking-tight text-[var(--foreground)]">{step === 0 && "Create match"}</h2>
+        <Link href="/matches" aria-label="Back to get started" className=" cursor-pointer touch-manipulation">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12.75 0.75L6.75 6.75M6.75 6.75L0.75 12.75M6.75 6.75L12.75 12.75M6.75 6.75L0.75 0.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
           </svg>
         </Link>
       </div>
 
-      <div className="flex items-center justify-center">
-        <div className="flex items-center justify-center gap-3 py-2">
-          {[0, 1, 2, 3, 4].map((item) => (
-            <div key={item} className={`rounded-full transition-all duration-300 ${step === item ? "w-[32px] h-[8px] bg-white" : "w-[8px] h-[8px] bg-white/30"}`} />
-          ))}
-        </div>
-      </div>
-
       {/* teams */}
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        {useTournament && selectedTournament ? (
-          <>
-            <div>
-              <label className="text-sm text-gray-300 mb-1 block">Team A</label>
+      <div className="mb-6 border border-[#18191B] rounded-xl py-[20px]">
+        <div className="max-w-[80%] mx-auto flex items-center justify-between gap-4">
+          <section className="flex flex-col items-center justify-center gap-[8px] flex-1">
+            <span
+              onClick={() => {
+                setActiveTeam("A");
+                setSelectTeam(true);
+              }}
+              className="cursor-pointer">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
+                <path d="M25.4995 11L12.5 24.0036" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+                <path
+                  d="M27.5 17.1833V14.2803C27.5 12.6403 27.5 11.8203 27.0959 11.2853C26.6918 10.7503 25.7781 10.4906 23.9507 9.9711C22.7022 9.6162 21.6016 9.18863 20.7223 8.79829C19.5234 8.2661 18.924 8 18.5 8C18.076 8 17.4766 8.2661 16.2777 8.79829C15.3984 9.18863 14.2978 9.61619 13.0493 9.9711C11.2219 10.4906 10.3082 10.7503 9.90411 11.2853C9.5 11.8203 9.5 12.6403 9.5 14.2803V17.1833C9.5 22.8085 14.5628 26.1835 17.094 27.5194C17.7011 27.8398 18.0046 28 18.5 28C18.9954 28 19.2989 27.8398 19.906 27.5194C22.4372 26.1835 27.5 22.8085 27.5 17.1833Z"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  stroke="white"
+                />
+              </svg>
+            </span>
+            <p className="text-[12px] text-[var(--muted)]">{teamA || "TEAM A"}</p>
+          </section>
 
-              <select value={teamA} onChange={(e) => setTeamA(e.target.value)} className="w-full bg-black border border-gray-700 rounded-lg p-2 text-sm">
-                <option value="">Select Team A</option>
+          <p className="text-[20px] text-white shrink-0">VS</p>
 
-                {selectedTournament.teams.map((team) => (
-                  <option key={team.id} value={team.name}>
-                    {team.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="text-sm text-gray-300 mb-1 block">Team B</label>
-
-              <select value={teamB} onChange={(e) => setTeamB(e.target.value)} className="w-full bg-black border border-gray-700 rounded-lg p-2 text-sm">
-                <option value="">Select Team B</option>
-
-                {selectedTournament.teams
-                  .filter((team) => team.name !== teamA)
-                  .map((team) => (
-                    <option key={team.id} value={team.name}>
-                      {team.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-          </>
-        ) : (
-          <>
-            <Input label="Team A" placeholder="Enter Team A" value={teamA} onChange={(e) => setTeamA(e.target.value)} />
-            <Input label="Team B" placeholder="Enter Team B" value={teamB} onChange={(e) => setTeamB(e.target.value)} />
-          </>
-        )}
+          <section className="flex flex-col items-center justify-center gap-[8px] flex-1">
+            <span
+              onClick={() => {
+                setActiveTeam("B");
+                setSelectTeam(true);
+              }}
+              className="cursor-pointer">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
+                <path d="M25.4995 11L12.5 24.0036" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+                <path
+                  d="M27.5 17.1833V14.2803C27.5 12.6403 27.5 11.8203 27.0959 11.2853C26.6918 10.7503 25.7781 10.4906 23.9507 9.9711C22.7022 9.6162 21.6016 9.18863 20.7223 8.79829C19.5234 8.2661 18.924 8 18.5 8C18.076 8 17.4766 8.2661 16.2777 8.79829C15.3984 9.18863 14.2978 9.61619 13.0493 9.9711C11.2219 10.4906 10.3082 10.7503 9.90411 11.2853C9.5 11.8203 9.5 12.6403 9.5 14.2803V17.1833C9.5 22.8085 14.5628 26.1835 17.094 27.5194C17.7011 27.8398 18.0046 28 18.5 28C18.9954 28 19.2989 27.8398 19.906 27.5194C22.4372 26.1835 27.5 22.8085 27.5 17.1833Z"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                  stroke="white"
+                />
+              </svg>
+            </span>
+            <p className="text-[12px] text-[var(--muted)]">{teamB || "TEAM B"}</p>
+          </section>
+        </div>
       </div>
+      {/* dates */}
+      <div className="w-full bg-[#141414] border border-[#202020] rounded-[24px] px-[16px] py-[20px] mb-6">
+        <div className="flex items-center gap-4">
+          {/* dates */}
+          <div className="w-full flex flex-col gap-[12px]">
+            <label className="flex items-center justify-between gap-3 cursor-pointer">
+              <span className="text-[#929292] text-[18px] sm:text-[20px]">Date</span>
+              <span className="relative text-white text-[17px] sm:text-[20px] font-medium text-right">
+                {date ? new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Select date"}
+                <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              </span>
+            </label>
 
+            <div className="w-full h-px bg-[#303030]" />
+
+            <label className="flex items-center justify-between gap-3 cursor-pointer">
+              <span className="text-[#929292] text-[18px] sm:text-[20px]">Time</span>
+              <span className="relative text-white text-[17px] sm:text-[20px] font-medium text-right">
+                {time ? new Date(`${time}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Select date"}
+                <input type="date" value={time} onChange={(e) => setDate(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
       {/* location */}
-      <div className="mb-6">
-        <Input label="Match Location" placeholder="e.g. UNEC Stadium" value={location} onChange={(e) => setLocation(e.target.value)} />
+      <div>
+        <Input label="Field / Pitch" placeholder="Unity stadium ..." value={location} onChange={(e) => setLocation(e.target.value)} />
       </div>
 
-      {/* date & time */}
-      <div className="grid grid-cols-2 gap-4 mb-6">
-        <Input label="Match Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        <Input label="Kick-off Time" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
-      </div>
-
-      {/* status */}
-      <div className="mb-6">
-        <label className="text-sm text-gray-300 mb-1 block">Match Status</label>
-
-        <select value={status} onChange={(e) => setStatus(e.target.value as "live" | "finished" | "upcoming")} className="w-full bg-black border border-gray-700 rounded-lg p-2 text-sm">
-          <option value="upcoming">Upcoming</option>
-          <option value="live">Live</option>
-          <option value="finished">Finished</option>
-        </select>
-      </div>
-
-      {!useTournament && (
-        <div className="mb-6">
-          <label className="text-sm text-gray-300 mb-1 block">Match Category</label>
-
-          <select value={category} onChange={(e) => setCategory(e.target.value as "football" | "basketball" | "volleyball" | "tennis" | "chess")} className="w-full bg-black border border-gray-700 rounded-lg p-2 text-sm">
-            <option value="football">Football</option>
-            <option value="basketball">Basketball</option>
-            <option value="volleyball">Volleyball</option>
-            <option value="tennis">Tennis</option>
-            <option value="chess">Chess</option>
-          </select>
-        </div>
-      )}
-
-      {useTournament && selectedTournament && (
-        <div className="mb-6">
-          <label className="text-sm text-gray-300 mb-1 block">Category</label>
-
-          <div className="bg-black border border-gray-700 rounded-lg p-2 text-sm capitalize">{selectedTournament.category}</div>
-        </div>
-      )}
-
-      <div className="mb-4 flex items-center gap-2">
+      <div className="flex items-center gap-2">
         <input type="checkbox" checked={useTournament} onChange={(e) => setUseTournament(e.target.checked)} />
-
         <label className="text-sm text-gray-300">Associate with tournament</label>
       </div>
 
       {useTournament && (
-        <div className="mb-6">
+        <div className="mb-20">
           <label className="text-sm text-gray-300 mb-1 block">Tournament</label>
 
-          <select
-            value={selectedTournamentId}
-            onChange={(e) => !isTournamentLocked && setSelectedTournamentId(e.target.value)}
+          <button
+            type="button"
+            onClick={() => !isTournamentLocked && setSelectTournament(true)}
             disabled={isTournamentLocked}
-            className={`w-full border rounded-lg p-2 text-sm bg-black ${isTournamentLocked ? "border-gray-700 text-gray-400 cursor-not-allowed opacity-70" : "border-gray-700 text-white"}`}>
-            <option value="">Select tournament</option>
-
-            {tournaments.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.name}
-              </option>
-            ))}
-          </select>
+            className={`w-full border rounded-lg p-3 text-sm bg-black flex items-center justify-between ${isTournamentLocked ? "border-gray-700 text-gray-400 cursor-not-allowed opacity-70" : "border-gray-700 text-white"}`}>
+            <span>{selectedTournament?.name || "Select tournament"}</span>
+            <span>⌄</span>
+          </button>
 
           {isTournamentLocked && <p className="text-xs text-gray-500 mt-1">Tournament is locked from prev selection</p>}
         </div>
       )}
 
-      {/* footer */}
-      {step < 4 ? (
-        <Button type="button" variant="primary" className="fixed bottom-4 left-1/2 -translate-x-1/2 !w-[90%] mx-auto py-3 flex items-center justify-center gap-2">
-          Next
-        </Button>
-      ) : (
-        <div className="fixed bottom-4 left-0 w-full gap-2">
-          <div className="flex flex-col">
-            <Button type="button" variant="primary" className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
-              "Create Tournament"
-            </Button>
+      {useTournament && selectTournament && !isTournamentLocked && (
+        <SelectTournament
+          selectedTournamentId={selectedTournamentId}
+          onClose={() => setSelectTournament(false)}
+          onSelect={(tournament) => {
+            setSelectedTournamentId(tournament.id);
+            setSelectTournament(false);
+          }}
+        />
+      )}
 
-            <button type="button" className="w-[90%] mx-auto text-center backdrop-blur-md text-[var(--primary)] py-3 disabled:opacity-50">
-              Do this later
-            </button>
-          </div>
-        </div>
+      {/* footer */}
+
+      <div className="fixed bottom-4 left-0 w-full gap-2">
+        <Button type="button" variant="primary" className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
+          Confirm
+        </Button>
+      </div>
+
+      {/* modals  */}
+      {selectTeam && (
+        <SelectTeam
+          teams={useTournament && selectedTournament ? selectedTournament.teams : teams}
+          onClose={() => setSelectTeam(false)}
+          onSelect={(team) => {
+            if (activeTeam === "A") {
+              setTeamA(team.name);
+            } else {
+              setTeamB(team.name);
+            }
+
+            setSelectTeam(false);
+          }}
+        />
       )}
     </section>
   );
