@@ -1,9 +1,7 @@
 "use client";
 
 import Empty from "@/components/ui/Empty";
-import Loader from "@/components/ui/Loader";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";
-import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Hero from "../home/Hero";

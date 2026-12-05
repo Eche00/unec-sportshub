@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Empty from "@/components/ui/Empty";
 import Loader from "@/components/ui/Loader";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";

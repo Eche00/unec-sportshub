@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import Loader from "@/components/ui/Loader";
 import NoTeam from "@/components/ui/NoTeam";
 
 type Team = { id: string; name: string; shortName?: string; school?: string; logo?: string; playerIds?: string[]; createdByName?: string };
