@@ -35,7 +35,7 @@ export default function Page() {
         <Hero />
       </div>
 
-      <section className="h-screen">
+      <section className="h-screen pt-4">
         <div className="flex items-center justify-center">
           <div className="flex items-center justify-center gap-3 py-2">
             {[0, 1].map((item) => (
