@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import useMatchesInfo, { CreateMatchFormProps } from "@/utils/logics/usematchesinfo";
+import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/usematchesinfo";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
@@ -9,18 +9,18 @@ import Link from "next/link";
 import useTeamInfo from "@/utils/logics/useteaminfo";
 import SelectTeam from "@/components/ui/SelectTeam";
 import SelectTournament from "@/components/ui/SelectTournament";
+import SelectRound from "@/components/ui/SelectRound";
 
 function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const { tournaments } = useTournamentInfo();
-  const { teams, isLoading } = useTeamInfo();
+  const { teams } = useTeamInfo();
 
   const [selectTeam, setSelectTeam] = useState(false);
   const [activeTeam, setActiveTeam] = useState<"A" | "B" | null>(null);
   const [step, setStep] = useState(0);
   const [selectTournament, setSelectTournament] = useState(false);
-
-  const { loading, teamA, setTeamA, teamB, setTeamB, category, setCategory, location, setLocation, date, setDate, time, setTime, status, setStatus, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } =
-    useMatchesInfo(onClose);
+  const [selectRound, setSelectRound] = useState(false);
+  const { teamA, setTeamA, teamB, setTeamB, location, setLocation, round, setRound, date, setDate, time, setTime, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } = useMatchesInfo(onClose);
 
   const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
 
@@ -118,7 +118,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
               <span className="text-[#929292] text-[18px] sm:text-[20px]">Time</span>
               <span className="relative text-white text-[17px] sm:text-[20px] font-medium text-right">
                 {time ? new Date(`${time}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Select date"}
-                <input type="date" value={time} onChange={(e) => setDate(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                <input type="date" value={time} onChange={(e) => setTime(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               </span>
             </label>
           </div>
@@ -127,6 +127,14 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
       {/* location */}
       <div>
         <Input label="Field / Pitch" placeholder="Unity stadium ..." value={location} onChange={(e) => setLocation(e.target.value)} />
+      </div>
+      {/* Match Round */}
+      <div onClick={() => setSelectRound(true)} className="mb-6 cursor-pointer">
+        <label className="text-sm text-gray-300 mb-1 block">Match Round</label>
+        <div className="w-full bg-[#141414] border border-[#202020] rounded-lg p-3 text-white flex items-center justify-between">
+          <span className={round ? "text-white" : "text-gray-500"}>{round || "Select match round"}</span>
+          <span>⌄</span>
+        </div>
       </div>
 
       <div className="flex items-center gap-2">
@@ -164,7 +172,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
 
       {/* footer */}
 
-      <div className="fixed bottom-4 left-0 w-full gap-2">
+      <div className="fixed bottom-4 left-0 w-full gap-2" onClick={() => handleSubmit()}>
         <Button type="button" variant="primary" className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
           Confirm
         </Button>
@@ -186,6 +194,8 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
           }}
         />
       )}
+
+      {selectRound && <SelectRound selectedRound={round} onClose={() => setSelectRound(false)} onSelect={(selected) => setRound(selected)} />}
     </section>
   );
 }

@@ -90,7 +90,7 @@ export default function Page() {
             <button
               key={tab.value}
               onClick={() => setStep(tab.value)}
-              className={`rounded-full transition-all duration-300 min-w-[95px] px-[12px] py-[6px] rounded-full ${step === tab.value ? "bg-[#FF6201]" : "bg-[#FFFFFF0D]"}`}
+              className={`rounded-full transition-all duration-300 min-w-[95px] px-[12px] py-[6px] rounded-full ${step === tab.value ? "bg-[var(--primary)]" : "bg-[#FFFFFF0D]"}`}
               aria-label={tab.label}>
               {tab.label}
             </button>
