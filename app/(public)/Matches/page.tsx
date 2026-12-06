@@ -87,7 +87,13 @@ export default function Page() {
             { label: "Upcoming", value: 1 },
             { label: "Finished", value: 2 },
           ].map((tab) => (
-            <button key={tab.value} onClick={() => setStep(tab.value)} className={`rounded-full transition-all duration-300 ${step === tab.value ? "w-[32px] h-[8px] bg-white" : "w-[8px] h-[8px] bg-white/30"}`} aria-label={tab.label} />
+            <button
+              key={tab.value}
+              onClick={() => setStep(tab.value)}
+              className={`rounded-full transition-all duration-300 min-w-[95px] px-[12px] py-[6px] rounded-full ${step === tab.value ? "bg-[#FF6201]" : "bg-[#FFFFFF0D]"}`}
+              aria-label={tab.label}>
+              {tab.label}
+            </button>
           ))}
         </div>
 
