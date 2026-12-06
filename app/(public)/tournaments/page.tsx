@@ -23,7 +23,7 @@ export default function Page() {
   return (
     <div className="min-h-screen sm:p-6 max-w-[90%] mx-auto space-y-6">
       {/* cta  */}
-      {userInfo?.role !== "admin" ? (
+      {userInfo?.role === "admin" ? (
         <section className=" flex flex-col gap-4">
           <CreateTournamentCta />
           <div className="flex items-center justify-between pb-1">
