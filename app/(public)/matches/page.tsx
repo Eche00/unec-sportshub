@@ -106,7 +106,6 @@ export default function Page() {
                   key={match.id}
                   id={match.id}
                   name={match.name}
-                  category={match.category}
                   teamA={match.teamA}
                   teamB={match.teamB}
                   scoreA={match.scoreA}
