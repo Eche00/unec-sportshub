@@ -4,6 +4,13 @@ import { useCallback, useEffect, useState } from "react";
 import { addDoc, arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, query, serverTimestamp, updateDoc, where, documentId } from "firebase/firestore";
 import { getAuth, onAuthStateChanged } from "firebase/auth";
 import { db } from "@/lib/firebase";
+import { uploadImage, validateImage } from "./uploadImage";
+
+/* constants */
+
+// Cloudinary transforms
+const LOGO_TRANSFORM = "c_fill,g_auto,w_512,h_512,f_auto,q_auto";
+const COVER_TRANSFORM = "c_fill,g_auto,w_1200,h_600,f_auto,q_auto";
 
 /* types */
 
@@ -32,6 +39,8 @@ export interface CreateTeamData {
   gender: TeamGender;
   logo?: string;
   coverImage?: string;
+  logoFile?: File | null;
+  coverImageFile?: File | null;
 }
 
 export type UpdateTeamData = Partial<CreateTeamData>;
@@ -120,6 +129,10 @@ export function useTeamInfo() {
       if (data.shortName.trim().length > 4) throw new Error("Team short name cannot exceed 4 characters.");
       if (!data.school.trim()) throw new Error("School is required.");
 
+      // validate images up front, before anything is uploaded or saved
+      if (data.logoFile) validateImage(data.logoFile);
+      if (data.coverImageFile) validateImage(data.coverImageFile);
+
       setIsCreating(true);
       setError(null);
 
@@ -141,13 +154,20 @@ export function useTeamInfo() {
           throw new Error("A team with this name already exists for this school and gender.");
         }
 
+        // upload images only after the duplicate check passes,
+        // so a rejected team never leaves orphaned uploads
+        const [logoUrl, coverUrl] = await Promise.all([
+          data.logoFile ? uploadImage(data.logoFile, LOGO_TRANSFORM) : Promise.resolve(data.logo || ""),
+          data.coverImageFile ? uploadImage(data.coverImageFile, COVER_TRANSFORM) : Promise.resolve(data.coverImage || ""),
+        ]);
+
         const teamRef = await addDoc(collection(db, "teams"), {
           name: data.name.trim(),
           shortName: data.shortName.trim().toUpperCase(),
           school: data.school.trim(),
           gender: data.gender,
-          logo: data.logo || "",
-          coverImage: data.coverImage || "",
+          logo: logoUrl,
+          coverImage: coverUrl,
           playerIds: [],
           ...(universityId ? { universityId } : {}),
           createdBy: userId,
@@ -197,7 +217,17 @@ export function useTeamInfo() {
     if (data.logo !== undefined) updateData.logo = data.logo;
     if (data.coverImage !== undefined) updateData.coverImage = data.coverImage;
 
+    // validate images before uploading
+    if (data.logoFile) validateImage(data.logoFile);
+    if (data.coverImageFile) validateImage(data.coverImageFile);
+
     try {
+      // a newly chosen file replaces any URL passed in the same call
+      const [logoUrl, coverUrl] = await Promise.all([data.logoFile ? uploadImage(data.logoFile, LOGO_TRANSFORM) : Promise.resolve(undefined), data.coverImageFile ? uploadImage(data.coverImageFile, COVER_TRANSFORM) : Promise.resolve(undefined)]);
+
+      if (logoUrl) updateData.logo = logoUrl;
+      if (coverUrl) updateData.coverImage = coverUrl;
+
       await updateDoc(doc(db, "teams", teamId), updateData);
     } catch (err) {
       console.error("Error updating team:", err);

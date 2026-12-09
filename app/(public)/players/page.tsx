@@ -31,6 +31,9 @@ function page() {
   // get only your teammates, excluding yourself
   const myTeamMates = players.filter((player) => player.uid !== currentUser?.uid && myTeamPlayerIds.includes(player.uid));
 
+  // all players except yourself (used for the "All players" list and its empty state)
+  const otherPlayers = players.filter((player) => player.uid !== currentUser?.uid);
+
   if (isLoading || teamsLoading) return <Loader />;
   if (error) return <p>{error}</p>;
 
@@ -79,9 +82,13 @@ function page() {
           </span>
         </div>
         <div className="flex flex-col gap-[8px] w-full ">
-          {players
-            .filter((player) => player.uid !== currentUser?.uid)
-            .map((player) => (
+          {otherPlayers.length === 0 ? (
+            <div className="w-full min-w-0 pt-20 flex flex-col items-center justify-center text-center">
+              <p className="text-[14px] text-[var(--foreground)]">No players yet</p>
+              <p className="text-[12px] text-[var(--muted)] mt-1">Players will show up here once they complete their profiles.</p>
+            </div>
+          ) : (
+            otherPlayers.map((player) => (
               <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="p-[12px] bg-[#141414] rounded-xl flex items-center justify-between">
                 <div className=" flex items-center  gap-[8px]">
                   <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="w-[32px] h-[32px] object-cover rounded-full" />
@@ -99,7 +106,8 @@ function page() {
                   <span className="absolute text-white text-[13px] font-black italic drop-shadow-md">{player.shirtNumber}</span>
                 </div>
               </div>
-            ))}
+            ))
+          )}
         </div>
       </section>
     </div>

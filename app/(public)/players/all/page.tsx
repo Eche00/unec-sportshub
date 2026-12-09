@@ -11,6 +11,10 @@ function page() {
   const router = useRouter();
   const { filteredPlayers, isLoading, error, filters, setFilters } = usePlayerInfo();
 
+  // players to show (excluding yourself), used for the list and its empty state
+  const visiblePlayers = filteredPlayers.filter((player) => player.uid !== currentUser?.uid);
+  const isSearching = Boolean(filters.search?.trim());
+
   if (isLoading) return <Loader />;
   if (error) return <p>{error}</p>;
   return (
@@ -47,9 +51,13 @@ function page() {
       </section>
       {/* players  */}
       <div className="flex flex-col gap-[8px] w-full">
-        {filteredPlayers
-          .filter((player) => player.uid !== currentUser?.uid)
-          .map((player) => (
+        {visiblePlayers.length === 0 ? (
+          <div className="w-full min-w-0 pt-20 flex flex-col items-center justify-center text-center">
+            <p className="text-[14px] text-[var(--foreground)]">{isSearching ? "No players found" : "No players yet"}</p>
+            <p className="text-[12px] text-[var(--muted)] mt-1">{isSearching ? "Try a different name." : "Players will show up here once they complete their profiles."}</p>
+          </div>
+        ) : (
+          visiblePlayers.map((player) => (
             <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="p-[12px] bg-[#141414] rounded-xl flex items-center justify-between">
               <div className=" flex items-center  gap-[8px]">
                 <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="w-[32px] h-[32px] object-cover rounded-full" />
@@ -70,7 +78,8 @@ function page() {
                 </div>
               </div>
             </div>
-          ))}
+          ))
+        )}
       </div>
     </section>
   );
