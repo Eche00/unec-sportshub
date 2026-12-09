@@ -108,7 +108,7 @@ function PlayerStats({ player }: PlayerStatsProps) {
 
         <hr className="h-[1px] w-[90%] mx-auto bg-[#141414] border-none" />
 
-        <div className="flex flex-col gap-[12px] px-[20px]">
+        {/* <div className="flex flex-col gap-[12px] px-[20px]">
           <p className="text-[16px] text-white">Achievements</p>
           <div className="flex items-center gap-[12px] overflow-x-auto w-full">
             {player.achievements?.length
@@ -123,7 +123,7 @@ function PlayerStats({ player }: PlayerStatsProps) {
                 ))
               : [1, 2, 3].map((i) => <div key={i} className="bg-[#141414] w-[154px] h-[160px] shrink-0 flex flex-col items-center justify-center border border-[#18191B] gap-[12px] rounded-xl" />)}
           </div>
-        </div>
+        </div> */}
 
         <hr className="h-[1px] w-[90%] mx-auto bg-[#141414] border-none" />
         <div>4</div>
