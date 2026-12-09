@@ -125,8 +125,8 @@ function PlayerStats({ player }: PlayerStatsProps) {
           </div>
         </div> */}
 
-        <hr className="h-[1px] w-[90%] mx-auto bg-[#141414] border-none" />
-        <div>4</div>
+        {/* <hr className="h-[1px] w-[90%] mx-auto bg-[#141414] border-none" /> */}
+        {/* <div>4</div> */}
       </div>
     </main>
   );
