@@ -4,8 +4,6 @@ import React from "react";
 
 import { AnimatePresence } from "framer-motion";
 
-import ManageMatches from "../table/ManageMatches";
-
 import useMatchesInfo, { Matches } from "@/utils/logics/usematchesinfo";
 
 type MatchCardProps = Matches & { onAdminClick?: (id: string) => void; matchMinute?: string };
@@ -106,8 +104,6 @@ const MatchCard: React.FC<MatchCardProps> = ({ id, teamA, teamB, scoreA, scoreB,
           </section>
         </section>
       </div>
-
-      <AnimatePresence>{manageMatches && <ManageMatches matchId={id} onClose={() => setManageMatches(false)} />}</AnimatePresence>
     </>
   );
 };
