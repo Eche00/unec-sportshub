@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
+import React, { useEffect, useState } from "react";
 import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/usematchesinfo";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Input from "@/components/ui/Input";
@@ -11,24 +10,6 @@ import useTeamInfo from "@/utils/logics/useteaminfo";
 import SelectTeam from "@/components/ui/SelectTeam";
 import SelectTournament from "@/components/ui/SelectTournament";
 import SelectRound from "@/components/ui/SelectRound";
-import { validateImage } from "@/utils/logics/uploadImage";
-
-// turns a File into a preview URL and frees it when the file changes or on unmount
-function useObjectUrl(file: File | null) {
-  const [url, setUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!file) {
-      setUrl(null);
-      return;
-    }
-    const objectUrl = URL.createObjectURL(file);
-    setUrl(objectUrl);
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
-
-  return url;
-}
 
 function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const { tournaments } = useTournamentInfo();
@@ -39,57 +20,10 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const [step, setStep] = useState(0);
   const [selectTournament, setSelectTournament] = useState(false);
   const [selectRound, setSelectRound] = useState(false);
-  const {
-    teamA,
-    setTeamA,
-    teamB,
-    setTeamB,
-    teamALogoFile,
-    setTeamALogoFile,
-    teamBLogoFile,
-    setTeamBLogoFile,
-    location,
-    setLocation,
-    round,
-    setRound,
-    date,
-    setDate,
-    time,
-    setTime,
-    useTournament,
-    setUseTournament,
-    selectedTournamentId,
-    setSelectedTournamentId,
-    handleSubmit,
-  } = useMatchesInfo(onClose);
-
-  // logo of the team picked from the list (shown until a file is uploaded)
-  const [teamALogoUrl, setTeamALogoUrl] = useState("");
-  const [teamBLogoUrl, setTeamBLogoUrl] = useState("");
-
-  const logoAInputRef = useRef<HTMLInputElement>(null);
-  const logoBInputRef = useRef<HTMLInputElement>(null);
-
-  const logoAPreview = useObjectUrl(teamALogoFile);
-  const logoBPreview = useObjectUrl(teamBLogoFile);
+  const { teamA, teamALogo, teamB, teamBLogo, selectMatchTeam, location, setLocation, round, setRound, date, setDate, time, setTime, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } =
+    useMatchesInfo(onClose);
 
   const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
-
-  // validate the picked image, then store the file in the hook
-  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>, setFile: (file: File | null) => void) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      validateImage(file);
-    } catch (err) {
-      toast.error((err as Error).message);
-      e.target.value = "";
-      return;
-    }
-
-    setFile(file);
-  };
 
   useEffect(() => {
     if (tournamentId) {
@@ -118,10 +52,6 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
         </Link>
       </div>
 
-      {/* hidden file inputs */}
-      <input ref={logoAInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleLogoChange(e, setTeamALogoFile)} className="hidden" />
-      <input ref={logoBInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleLogoChange(e, setTeamBLogoFile)} className="hidden" />
-
       {/* teams */}
       <div className="mb-6 border border-[#18191B] rounded-xl py-[20px]">
         <div className="max-w-[80%] mx-auto flex items-center justify-between gap-4">
@@ -132,9 +62,9 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
                 setSelectTeam(true);
               }}
               className="cursor-pointer">
-              {logoAPreview || teamALogoUrl ? (
+              {teamALogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoAPreview || teamALogoUrl} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
+                <img src={teamALogo} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
               ) : (
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
@@ -149,9 +79,6 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
               )}
             </span>
             <p className="text-[12px] text-[var(--muted)]">{teamA || "TEAM A"}</p>
-            <button type="button" onClick={() => logoAInputRef.current?.click()} className="text-[10px] text-[var(--primary)] cursor-pointer">
-              {teamALogoFile ? "Change logo" : "Add logo"}
-            </button>
           </section>
 
           <p className="text-[20px] text-white shrink-0">VS</p>
@@ -163,9 +90,9 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
                 setSelectTeam(true);
               }}
               className="cursor-pointer">
-              {logoBPreview || teamBLogoUrl ? (
+              {teamBLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={logoBPreview || teamBLogoUrl} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
+                <img src={teamBLogo} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
               ) : (
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
                   <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
@@ -180,9 +107,6 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
               )}
             </span>
             <p className="text-[12px] text-[var(--muted)]">{teamB || "TEAM B"}</p>
-            <button type="button" onClick={() => logoBInputRef.current?.click()} className="text-[10px] text-[var(--primary)] cursor-pointer">
-              {teamBLogoFile ? "Change logo" : "Add logo"}
-            </button>
           </section>
         </div>
       </div>
@@ -271,13 +195,8 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
           teams={useTournament && selectedTournament ? selectedTournament.teams : teams}
           onClose={() => setSelectTeam(false)}
           onSelect={(team) => {
-            if (activeTeam === "A") {
-              setTeamA(team.name);
-              setTeamALogoUrl(team.logo || "");
-            } else {
-              setTeamB(team.name);
-              setTeamBLogoUrl(team.logo || "");
-            }
+            // capture the team's id, name and logo from its Firestore document
+            selectMatchTeam(activeTeam === "B" ? "B" : "A", { id: team.id, name: team.name, logo: team.logo });
 
             setSelectTeam(false);
           }}
