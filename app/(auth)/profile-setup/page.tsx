@@ -50,6 +50,11 @@ function page() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // cover image state
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
+
   // Derive departments after profileData has been declared
   const departmentOptions = departmentOptionsByFaculty[profileData.facultyId] || [];
 
@@ -59,7 +64,8 @@ function page() {
     setProfileData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // pick + validate an image, then store the file and a preview URL
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, setFile: (file: File | null) => void, setPreview: (url: string | null) => void) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -71,16 +77,22 @@ function page() {
       return;
     }
 
-    setImageFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+    setFile(file);
+    setPreview(URL.createObjectURL(file));
   };
 
-  // free the preview blob URL when it changes or on unmount
+  // free the preview blob URLs when they change or on unmount
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (coverPreview) URL.revokeObjectURL(coverPreview);
+    };
+  }, [coverPreview]);
 
   return (
     <div className=" bg-linear-to-b from-[var(--primary)] via-[var(--background)] via-15% to-[var(--background)] py-10">
@@ -125,30 +137,97 @@ function page() {
         <section className="w-[90%] mx-auto">
           <section className=" space-y-5 pt-5">
             <div className="flex flex-col items-center ">
-              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange} className="hidden" />
-              <button type="button" onClick={() => fileInputRef.current?.click()} aria-label="Upload profile photo" className=" bg-[#141414] w-[120px] h-[120px] rounded-full flex items-center justify-center overflow-hidden cursor-pointer">
-                {previewUrl ? (
+              {/* hidden file inputs */}
+              <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, setCoverFile, setCoverPreview)} className="hidden" />
+              <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleImageChange(e, setImageFile, setPreviewUrl)} className="hidden" />
+
+              {/* cover photo, with the profile photo sitting on top of it */}
+              <div onClick={() => coverInputRef.current?.click()} className="relative w-full h-[124px] mb-[64px] bg-[#121212] rounded-md border border-[#18191B] cursor-pointer">
+                {coverPreview && (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={previewUrl} alt="Profile preview" className="w-full h-full object-cover" />
-                ) : (
-                  <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path
-                      d="M53.3334 56.0003C52.5681 46.0507 44.6105 38.1736 34.6534 37.5099L32.0001 37.3331C31.0523 37.3589 30.1691 37.3933 29.3355 37.4341C19.4667 37.9179 11.4245 46.1485 10.6667 56.0003"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke="white"
-                    />
-                    <path
-                      d="M42.6666 18.6664C42.6666 24.5574 37.891 29.333 31.9999 29.333C26.1089 29.333 21.3333 24.5574 21.3333 18.6664C21.3333 12.7753 26.1089 7.99969 31.9999 7.99969C37.891 7.99969 42.6666 12.7753 42.6666 18.6664Z"
-                      stroke-width="1.5"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke="white"
-                    />
-                  </svg>
+                  <img src={coverPreview} alt="Cover preview" className="absolute inset-0 w-full h-full object-cover rounded-md" />
                 )}
-              </button>
+
+                {/* cover upload icon */}
+                <button
+                  type="button"
+                  aria-label="Upload cover photo"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    coverInputRef.current?.click();
+                  }}
+                  className="absolute right-3 top-4 z-10">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path
+                      d="M12.9167 14.1667L11.6667 12.9167L8.35858 9.60866C8.07564 9.32575 7.69185 9.16675 7.29167 9.16675C6.89148 9.16675 6.50769 9.32575 6.22472 9.60866L2.5 13.3334M11.6667 12.9167L13.3081 11.2753C13.591 10.9924 13.9748 10.8334 14.375 10.8334C14.7752 10.8334 15.159 10.9924 15.4419 11.2753L17.5 13.3334"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="white"
+                    />
+                    <path
+                      d="M9.99967 2.08325C6.4749 2.08325 4.71251 2.08325 3.54364 3.08156C3.37766 3.22332 3.22307 3.3779 3.08132 3.54389C2.08301 4.71275 2.08301 6.47514 2.08301 9.99992C2.08301 13.5247 2.08301 15.2871 3.08132 16.4559C3.22307 16.6219 3.37766 16.7765 3.54364 16.9183C4.71251 17.9166 6.4749 17.9166 9.99967 17.9166C13.5244 17.9166 15.2868 17.9166 16.4557 16.9183C16.6217 16.7765 16.7763 16.6219 16.918 16.4559C17.9163 15.2871 17.9163 13.5247 17.9163 9.99992"
+                      stroke-width="1.5"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke="white"
+                    />
+                    <path d="M17.9163 4.99992H14.9997M14.9997 4.99992H12.083M14.9997 4.99992V2.08325M14.9997 4.99992V7.91659" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                  </svg>
+                </button>
+
+                {/* profile photo */}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    fileInputRef.current?.click();
+                  }}
+                  aria-label="Upload profile photo"
+                  className="absolute left-1/2 -translate-x-1/2 -bottom-[60px] z-10 bg-[#141414] w-[120px] h-[120px] rounded-full flex items-center justify-center overflow-hidden cursor-pointer">
+                  {previewUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={previewUrl} alt="Profile preview" className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                          d="M53.3334 56.0003C52.5681 46.0507 44.6105 38.1736 34.6534 37.5099L32.0001 37.3331C31.0523 37.3589 30.1691 37.3933 29.3355 37.4341C19.4667 37.9179 11.4245 46.1485 10.6667 56.0003"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke="white"
+                        />
+                        <path
+                          d="M42.6666 18.6664C42.6666 24.5574 37.891 29.333 31.9999 29.333C26.1089 29.333 21.3333 24.5574 21.3333 18.6664C21.3333 12.7753 26.1089 7.99969 31.9999 7.99969C37.891 7.99969 42.6666 12.7753 42.6666 18.6664Z"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke="white"
+                        />
+                      </svg>
+                    </div>
+                  )}
+                </button>
+              </div>
+
+              <p className="text-[12px] text-[var(--primary)] flex items-center gap-[8px] pt-1" onClick={() => fileInputRef.current?.click()}>
+                Upload Image
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M9.33317 4.08333C9.33317 5.372 8.2885 6.41667 6.99984 6.41667C5.71117 6.41667 4.6665 5.372 4.6665 4.08333C4.6665 2.79467 5.71117 1.75 6.99984 1.75C8.2885 1.75 9.33317 2.79467 9.33317 4.08333Z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="#FF6201"
+                  />
+                  <path
+                    d="M7.00016 8.16699C4.0835 8.16699 2.3335 9.62533 2.3335 11.0837C2.3335 11.728 2.85583 12.2503 3.50016 12.2503H10.5002C11.1445 12.2503 11.6668 11.728 11.6668 11.0837C11.6668 9.62533 9.91683 8.16699 7.00016 8.16699Z"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke="var(--primary)"
+                  />
+                </svg>
+              </p>
             </div>
             <Input label="Username" type="text" name="name" placeholder="@john_doe" value={profileData.name} onChange={handleChange} required />
 
@@ -242,7 +321,7 @@ function page() {
         <Button
           type="button"
           variant="primary"
-          onClick={() => handleProfileSetup({ ...profileData, profileImageFile: imageFile })}
+          onClick={() => handleProfileSetup({ ...profileData, profileImageFile: imageFile, coverImageFile: coverFile })}
           disabled={isLoading}
           className="fixed bottom-4 left-1/2 -translate-x-1/2 !w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
           {isLoading ? <div className="w-5 h-5 border-t-2 border-[var(--primary-foreground)] rounded-full animate-spin" /> : "Save"}

@@ -47,23 +47,17 @@ function page() {
           </div>
           <div className="flex items-center gap-[8px] overflow-x-auto w-full px-[20px]">
             {showTeamMates &&
-              (myTeamMates.length > 0 ? (
-                myTeamMates.map((player) => (
-                  <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="relative w-[145px] shrink-0 border border-[#18191B] overflow-hidden rounded-xl">
-                    <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="h-[204px] w-full object-cover" />
+              myTeamMates.length > 0 &&
+              myTeamMates.map((player) => (
+                <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="relative w-[145px] shrink-0 border border-[#18191B] overflow-hidden rounded-xl">
+                  <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="h-[204px] w-full object-cover" />
 
-                    <div className="absolute bottom-0 left-0 p-2 w-full flex flex-col gap-[4px]">
-                      <p className="text-white text-[18px] z-20">{player.shirtNumber}</p>
-                      <p className="text-white text-[12px] z-20">{player.fullName}</p>
-                      <span className="text-[var(--muted)] text-[10px] z-20">{player.position}</span>
-                      <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-90% backdrop-blur-xs to-[var(--background)] [mask-image:linear-gradient(to_bottom,transparent,var(--background)_40%)] z-10" />
-                    </div>
+                  <div className="absolute bottom-0 left-0 p-2 w-full flex flex-col gap-[4px]">
+                    <p className="text-white text-[18px] z-20">{player.shirtNumber}</p>
+                    <p className="text-white text-[12px] z-20">{player.fullName}</p>
+                    <span className="text-[var(--muted)] text-[10px] z-20">{player.position}</span>
+                    <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-90% backdrop-blur-xs to-[var(--background)] [mask-image:linear-gradient(to_bottom,transparent,var(--background)_40%)] z-10" />
                   </div>
-                ))
-              ) : (
-                <div className="w-full py-8 flex flex-col items-center justify-center text-center">
-                  <p className="text-[14px] text-[var(--foreground)]">No teammates yet</p>
-                  <p className="text-[12px] text-[var(--muted)] mt-1">Join a team to connect with other players.</p>
                 </div>
               ))}
           </div>

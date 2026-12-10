@@ -19,6 +19,7 @@ interface ProfileSetupData {
   shirtNumber: string;
   preferredFoot?: PreferredFoot;
   profileImageFile?: File | null;
+  coverImageFile?: File | null;
 }
 
 // University ID
@@ -26,6 +27,9 @@ const universityId = "unec";
 
 // Avatar: 256x256, cropped to the face
 const AVATAR_TRANSFORM = "c_fill,g_face,w_256,h_256,f_auto,q_auto";
+
+// Cover: 1200x600
+const COVER_TRANSFORM = "c_fill,g_auto,w_1200,h_600,f_auto,q_auto";
 
 export const useAuth = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -282,7 +286,7 @@ export const useAuth = () => {
       }
 
       // 2. Validate fields
-      const { name, phone, gender, facultyId, departmentId, classId, sports, position, shirtNumber, profileImageFile } = data;
+      const { name, phone, gender, facultyId, departmentId, classId, sports, position, shirtNumber, profileImageFile, coverImageFile } = data;
 
       if (!name?.trim() || !phone?.trim() || !gender || !facultyId || !departmentId || !classId || !sports || !position || !shirtNumber) {
         toast.error("Please complete all profile fields.");
@@ -296,10 +300,9 @@ export const useAuth = () => {
         return;
       }
 
-      // Validate image (now inside try, so errors become toasts)
-      if (profileImageFile) {
-        validateImage(profileImageFile);
-      }
+      // Validate images (inside try, so errors become toasts)
+      if (profileImageFile) validateImage(profileImageFile);
+      if (coverImageFile) validateImage(coverImageFile);
 
       // 3. Get existing user document
       const userRef = doc(db, COLLECTIONS.USERS, user.uid);
@@ -315,13 +318,15 @@ export const useAuth = () => {
         throw new Error("Only player accounts can complete this profile.");
       }
 
-      // 3b. Upload profile image (optional) BEFORE any Firestore write,
+      // 3b. Upload images (optional) BEFORE any Firestore write,
       // so a failed upload never leaves a half-saved profile
       let profileImage: string | null = userData.profileImage ?? null;
+      let coverImage: string | null = userData.coverImage ?? null;
 
-      if (profileImageFile) {
-        profileImage = await uploadImage(profileImageFile, AVATAR_TRANSFORM);
-      }
+      const [newProfileImage, newCoverImage] = await Promise.all([profileImageFile ? uploadImage(profileImageFile, AVATAR_TRANSFORM) : Promise.resolve(null), coverImageFile ? uploadImage(coverImageFile, COVER_TRANSFORM) : Promise.resolve(null)]);
+
+      if (newProfileImage) profileImage = newProfileImage;
+      if (newCoverImage) coverImage = newCoverImage;
 
       // 4. Prepare player document
       const playerRef = doc(db, COLLECTIONS.PLAYERS, user.uid);
@@ -363,6 +368,7 @@ export const useAuth = () => {
         phone: phone.trim(),
         gender,
         profileImage,
+        coverImage,
 
         universityId,
         facultyId,
