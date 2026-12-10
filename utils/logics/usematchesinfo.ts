@@ -11,6 +11,10 @@ import toast from "react-hot-toast";
 import { db } from "@/lib/firebase";
 import useTournamentInfo from "./usetournamentinfo";
 import { useUserInfo } from "./userinfo";
+import { uploadImage, validateImage } from "./uploadImage";
+
+// Cloudinary transform for team logos
+const TEAM_LOGO_TRANSFORM = "c_fill,g_auto,w_256,h_256,f_auto,q_auto";
 
 //  TYPES
 export type CreateMatchFormProps = { onClose: () => void; tournamentId?: string };
@@ -51,6 +55,9 @@ export interface Matches {
 
   teamA: string;
   teamB: string;
+
+  teamALogo?: string;
+  teamBLogo?: string;
 
   formationA?: FootballFormation;
   formationB?: FootballFormation;
@@ -96,6 +103,9 @@ export type MatchEvent = {
   text?: string;
 };
 
+// Logo files that can be passed when creating or updating a match
+type TeamLogoFiles = { teamALogoFile?: File | null; teamBLogoFile?: File | null };
+
 //  HOOK
 
 const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
@@ -138,6 +148,9 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
 
   const [teamB, setTeamB] = useState("");
 
+  const [teamALogoFile, setTeamALogoFile] = useState<File | null>(null);
+  const [teamBLogoFile, setTeamBLogoFile] = useState<File | null>(null);
+
   const [location, setLocation] = useState("");
   const [round, setRound] = useState<MatchRound | "">("");
 
@@ -150,6 +163,19 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
   //  FIREBASE
 
   const matchesRef = collection(db, "matches");
+
+  //  UPLOAD TEAM LOGOS
+
+  // validates both files first, then uploads them in parallel.
+  // returns only the URLs that were actually uploaded.
+  const uploadTeamLogos = async (fileA?: File | null, fileB?: File | null) => {
+    if (fileA) validateImage(fileA);
+    if (fileB) validateImage(fileB);
+
+    const [teamALogo, teamBLogo] = await Promise.all([fileA ? uploadImage(fileA, TEAM_LOGO_TRANSFORM) : Promise.resolve(undefined), fileB ? uploadImage(fileB, TEAM_LOGO_TRANSFORM) : Promise.resolve(undefined)]);
+
+    return { teamALogo, teamBLogo };
+  };
 
   //  REALTIME MATCHES
 
@@ -494,19 +520,35 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
 
   //  CREATE MATCH
 
-  type CreateMatchInput = Omit<Matches, "id" | "createdBy" | "scoreA" | "scoreB" | "isLive" | "currentHalf" | "isHalftime"> & { tournamentId?: string };
+  type CreateMatchInput = Omit<Matches, "id" | "createdBy" | "scoreA" | "scoreB" | "isLive" | "currentHalf" | "isHalftime" | "teamALogo" | "teamBLogo"> & { tournamentId?: string } & TeamLogoFiles;
 
-  const handleCreateMatch = async (matchData: CreateMatchInput) => {
+  // returns true when the match was created, so callers know whether to reset their form
+  const handleCreateMatch = async (matchData: CreateMatchInput): Promise<boolean> => {
     try {
       setLoading(true);
 
       if (!userInfo?.uid) {
         toast.error("You must be logged in to create a match");
-        return;
+        return false;
+      }
+
+      const { teamALogoFile: logoFileA, teamBLogoFile: logoFileB, ...rest } = matchData;
+
+      // upload logos BEFORE saving, so a failed upload never leaves a half-created match
+      let logos: { teamALogo?: string; teamBLogo?: string };
+
+      try {
+        logos = await uploadTeamLogos(logoFileA, logoFileB);
+      } catch (uploadError) {
+        console.error(uploadError);
+        toast.error(uploadError instanceof Error ? uploadError.message : "Failed to upload team logos");
+        return false;
       }
 
       await addDoc(matchesRef, {
-        ...matchData,
+        ...rest,
+        teamALogo: logos.teamALogo || "",
+        teamBLogo: logos.teamBLogo || "",
         createdBy: userInfo.uid,
         tournamentId: matchData.tournamentId || null,
         scoreA: 0,
@@ -523,10 +565,13 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
       if (onClose) {
         onClose();
       }
+
+      return true;
     } catch (error) {
       console.error(error);
 
       toast.error("Failed to create match");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -534,13 +579,28 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
 
   //  UPDATE MATCH
 
-  const handleUpdateMatch = async (id: string, matchData: Partial<Matches>) => {
+  const handleUpdateMatch = async (id: string, matchData: Partial<Matches> & TeamLogoFiles) => {
     try {
       setLoading(true);
 
       const ref = doc(db, "matches", id);
 
-      const cleanedData = Object.fromEntries(Object.entries(matchData).filter(([_, value]) => value !== undefined));
+      const { teamALogoFile: logoFileA, teamBLogoFile: logoFileB, ...rest } = matchData;
+
+      // a newly chosen file replaces the existing logo; otherwise the old one is left alone
+      let logos: { teamALogo?: string; teamBLogo?: string } = {};
+
+      try {
+        logos = await uploadTeamLogos(logoFileA, logoFileB);
+      } catch (uploadError) {
+        console.error(uploadError);
+        toast.error(uploadError instanceof Error ? uploadError.message : "Failed to upload team logos");
+        return;
+      }
+
+      const merged: Partial<Matches> = { ...rest, ...(logos.teamALogo ? { teamALogo: logos.teamALogo } : {}), ...(logos.teamBLogo ? { teamBLogo: logos.teamBLogo } : {}) };
+
+      const cleanedData = Object.fromEntries(Object.entries(merged).filter(([_, value]) => value !== undefined));
 
       await updateDoc(ref, cleanedData);
 
@@ -795,6 +855,8 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
       name: `${teamA} vs ${teamB}`,
       teamA,
       teamB,
+      teamALogoFile,
+      teamBLogoFile,
       location,
       date,
       time,
@@ -805,11 +867,17 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
       ...(formationB ? { formationB } : {}),
     };
 
-    await handleCreateMatch(matchData);
+    const created = await handleCreateMatch(matchData);
+
+    // keep the form filled in if creation failed (e.g. a bad logo file)
+    if (!created) return;
 
     setTeamA("");
 
     setTeamB("");
+
+    setTeamALogoFile(null);
+    setTeamBLogoFile(null);
 
     setLocation("");
     setRound("");
@@ -895,6 +963,12 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
 
     teamB,
     setTeamB,
+
+    teamALogoFile,
+    setTeamALogoFile,
+
+    teamBLogoFile,
+    setTeamBLogoFile,
 
     round,
     setRound,

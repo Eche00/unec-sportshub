@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import toast from "react-hot-toast";
 import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/usematchesinfo";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Input from "@/components/ui/Input";
@@ -10,6 +11,24 @@ import useTeamInfo from "@/utils/logics/useteaminfo";
 import SelectTeam from "@/components/ui/SelectTeam";
 import SelectTournament from "@/components/ui/SelectTournament";
 import SelectRound from "@/components/ui/SelectRound";
+import { validateImage } from "@/utils/logics/uploadImage";
+
+// turns a File into a preview URL and frees it when the file changes or on unmount
+function useObjectUrl(file: File | null) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!file) {
+      setUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  return url;
+}
 
 function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const { tournaments } = useTournamentInfo();
@@ -20,9 +39,57 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const [step, setStep] = useState(0);
   const [selectTournament, setSelectTournament] = useState(false);
   const [selectRound, setSelectRound] = useState(false);
-  const { teamA, setTeamA, teamB, setTeamB, location, setLocation, round, setRound, date, setDate, time, setTime, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } = useMatchesInfo(onClose);
+  const {
+    teamA,
+    setTeamA,
+    teamB,
+    setTeamB,
+    teamALogoFile,
+    setTeamALogoFile,
+    teamBLogoFile,
+    setTeamBLogoFile,
+    location,
+    setLocation,
+    round,
+    setRound,
+    date,
+    setDate,
+    time,
+    setTime,
+    useTournament,
+    setUseTournament,
+    selectedTournamentId,
+    setSelectedTournamentId,
+    handleSubmit,
+  } = useMatchesInfo(onClose);
+
+  // logo of the team picked from the list (shown until a file is uploaded)
+  const [teamALogoUrl, setTeamALogoUrl] = useState("");
+  const [teamBLogoUrl, setTeamBLogoUrl] = useState("");
+
+  const logoAInputRef = useRef<HTMLInputElement>(null);
+  const logoBInputRef = useRef<HTMLInputElement>(null);
+
+  const logoAPreview = useObjectUrl(teamALogoFile);
+  const logoBPreview = useObjectUrl(teamBLogoFile);
 
   const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
+
+  // validate the picked image, then store the file in the hook
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>, setFile: (file: File | null) => void) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      validateImage(file);
+    } catch (err) {
+      toast.error((err as Error).message);
+      e.target.value = "";
+      return;
+    }
+
+    setFile(file);
+  };
 
   useEffect(() => {
     if (tournamentId) {
@@ -51,6 +118,10 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
         </Link>
       </div>
 
+      {/* hidden file inputs */}
+      <input ref={logoAInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleLogoChange(e, setTeamALogoFile)} className="hidden" />
+      <input ref={logoBInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => handleLogoChange(e, setTeamBLogoFile)} className="hidden" />
+
       {/* teams */}
       <div className="mb-6 border border-[#18191B] rounded-xl py-[20px]">
         <div className="max-w-[80%] mx-auto flex items-center justify-between gap-4">
@@ -61,18 +132,26 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
                 setSelectTeam(true);
               }}
               className="cursor-pointer">
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
-                <path d="M25.4995 11L12.5 24.0036" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
-                <path
-                  d="M27.5 17.1833V14.2803C27.5 12.6403 27.5 11.8203 27.0959 11.2853C26.6918 10.7503 25.7781 10.4906 23.9507 9.9711C22.7022 9.6162 21.6016 9.18863 20.7223 8.79829C19.5234 8.2661 18.924 8 18.5 8C18.076 8 17.4766 8.2661 16.2777 8.79829C15.3984 9.18863 14.2978 9.61619 13.0493 9.9711C11.2219 10.4906 10.3082 10.7503 9.90411 11.2853C9.5 11.8203 9.5 12.6403 9.5 14.2803V17.1833C9.5 22.8085 14.5628 26.1835 17.094 27.5194C17.7011 27.8398 18.0046 28 18.5 28C18.9954 28 19.2989 27.8398 19.906 27.5194C22.4372 26.1835 27.5 22.8085 27.5 17.1833Z"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  stroke="white"
-                />
-              </svg>
+              {logoAPreview || teamALogoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoAPreview || teamALogoUrl} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
+              ) : (
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
+                  <path d="M25.4995 11L12.5 24.0036" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+                  <path
+                    d="M27.5 17.1833V14.2803C27.5 12.6403 27.5 11.8203 27.0959 11.2853C26.6918 10.7503 25.7781 10.4906 23.9507 9.9711C22.7022 9.6162 21.6016 9.18863 20.7223 8.79829C19.5234 8.2661 18.924 8 18.5 8C18.076 8 17.4766 8.2661 16.2777 8.79829C15.3984 9.18863 14.2978 9.61619 13.0493 9.9711C11.2219 10.4906 10.3082 10.7503 9.90411 11.2853C9.5 11.8203 9.5 12.6403 9.5 14.2803V17.1833C9.5 22.8085 14.5628 26.1835 17.094 27.5194C17.7011 27.8398 18.0046 28 18.5 28C18.9954 28 19.2989 27.8398 19.906 27.5194C22.4372 26.1835 27.5 22.8085 27.5 17.1833Z"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    stroke="white"
+                  />
+                </svg>
+              )}
             </span>
             <p className="text-[12px] text-[var(--muted)]">{teamA || "TEAM A"}</p>
+            <button type="button" onClick={() => logoAInputRef.current?.click()} className="text-[10px] text-[var(--primary)] cursor-pointer">
+              {teamALogoFile ? "Change logo" : "Add logo"}
+            </button>
           </section>
 
           <p className="text-[20px] text-white shrink-0">VS</p>
@@ -84,18 +163,26 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
                 setSelectTeam(true);
               }}
               className="cursor-pointer">
-              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
-                <path d="M25.4995 11L12.5 24.0036" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
-                <path
-                  d="M27.5 17.1833V14.2803C27.5 12.6403 27.5 11.8203 27.0959 11.2853C26.6918 10.7503 25.7781 10.4906 23.9507 9.9711C22.7022 9.6162 21.6016 9.18863 20.7223 8.79829C19.5234 8.2661 18.924 8 18.5 8C18.076 8 17.4766 8.2661 16.2777 8.79829C15.3984 9.18863 14.2978 9.61619 13.0493 9.9711C11.2219 10.4906 10.3082 10.7503 9.90411 11.2853C9.5 11.8203 9.5 12.6403 9.5 14.2803V17.1833C9.5 22.8085 14.5628 26.1835 17.094 27.5194C17.7011 27.8398 18.0046 28 18.5 28C18.9954 28 19.2989 27.8398 19.906 27.5194C22.4372 26.1835 27.5 22.8085 27.5 17.1833Z"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  stroke="white"
-                />
-              </svg>
+              {logoBPreview || teamBLogoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoBPreview || teamBLogoUrl} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
+              ) : (
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 4C0 1.79086 1.79086 0 4 0H28C30.2091 0 32 1.79086 32 4V28C32 30.2091 30.2091 32 28 32H4C1.79086 32 0 30.2091 0 28V4Z" fill="#141414" />
+                  <path d="M25.4995 11L12.5 24.0036" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
+                  <path
+                    d="M27.5 17.1833V14.2803C27.5 12.6403 27.5 11.8203 27.0959 11.2853C26.6918 10.7503 25.7781 10.4906 23.9507 9.9711C22.7022 9.6162 21.6016 9.18863 20.7223 8.79829C19.5234 8.2661 18.924 8 18.5 8C18.076 8 17.4766 8.2661 16.2777 8.79829C15.3984 9.18863 14.2978 9.61619 13.0493 9.9711C11.2219 10.4906 10.3082 10.7503 9.90411 11.2853C9.5 11.8203 9.5 12.6403 9.5 14.2803V17.1833C9.5 22.8085 14.5628 26.1835 17.094 27.5194C17.7011 27.8398 18.0046 28 18.5 28C18.9954 28 19.2989 27.8398 19.906 27.5194C22.4372 26.1835 27.5 22.8085 27.5 17.1833Z"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    stroke="white"
+                  />
+                </svg>
+              )}
             </span>
             <p className="text-[12px] text-[var(--muted)]">{teamB || "TEAM B"}</p>
+            <button type="button" onClick={() => logoBInputRef.current?.click()} className="text-[10px] text-[var(--primary)] cursor-pointer">
+              {teamBLogoFile ? "Change logo" : "Add logo"}
+            </button>
           </section>
         </div>
       </div>
@@ -186,8 +273,10 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
           onSelect={(team) => {
             if (activeTeam === "A") {
               setTeamA(team.name);
+              setTeamALogoUrl(team.logo || "");
             } else {
               setTeamB(team.name);
+              setTeamBLogoUrl(team.logo || "");
             }
 
             setSelectTeam(false);

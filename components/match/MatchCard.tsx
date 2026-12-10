@@ -8,7 +8,7 @@ import useMatchesInfo, { Matches } from "@/utils/logics/usematchesinfo";
 
 type MatchCardProps = Matches & { onAdminClick?: (id: string) => void; matchMinute?: string };
 
-const MatchCard: React.FC<MatchCardProps> = ({ id, teamA, teamB, scoreA, scoreB, status, date, time, location, tournamentId, matchMinute }) => {
+const MatchCard: React.FC<MatchCardProps> = ({ id, teamA, teamB, teamALogo, teamBLogo, scoreA, scoreB, status, date, time, location, tournamentId, matchMinute }) => {
   const { manageMatches, setManageMatches, statusStyles, handleClick } = useMatchesInfo();
 
   return (
@@ -29,7 +29,7 @@ const MatchCard: React.FC<MatchCardProps> = ({ id, teamA, teamB, scoreA, scoreB,
           {/* score */}
           <div className="relative flex items-center justify-between text-[14px] font-medium">
             <span className="flex flex-col gap-2">
-              <img src="/teamA.png" alt="" className=" w-[32px] h-[32px]  object-cover " />
+              <img src={teamALogo || "/teamA.png"} alt="" className=" w-[32px] h-[32px]  object-cover rounded-full" />
               {teamA}
             </span>
 
@@ -49,8 +49,8 @@ const MatchCard: React.FC<MatchCardProps> = ({ id, teamA, teamB, scoreA, scoreB,
               {status === "live" && <span className="text-[#FB831C] text-xs font-medium mb-1">{matchMinute || "0′"}</span>}
             </div>
 
-            <span className="flex flex-col gap-2 text-right">
-              <img src="/teamB.png" alt="" className=" w-[32px] h-[32px]  object-cover bg-white rounded-full" />
+            <span className="flex flex-col gap-2 text-right items-end">
+              <img src={teamBLogo || "/teamB.png"} alt="" className=" w-[32px] h-[32px]  object-cover bg-white rounded-full" />
               {teamB}
             </span>
           </div>
