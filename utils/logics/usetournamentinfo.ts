@@ -5,14 +5,20 @@ import { addDoc, collection, deleteDoc, doc, onSnapshot, updateDoc, query, order
 import toast from "react-hot-toast";
 import { db } from "@/lib/firebase";
 import { useUserInfo } from "./userinfo";
+import { uploadImage, validateImage } from "./uploadImage";
+
+/* CONSTANTS */
+
+// Cloudinary transforms
+const TOURNAMENT_LOGO_TRANSFORM = "c_fill,g_auto,w_512,h_512,f_auto,q_auto";
+const TOURNAMENT_COVER_TRANSFORM = "c_fill,g_auto,w_1200,h_600,f_auto,q_auto";
 
 /* TYPES */
 export type TopScorer = { id: string; playerName: string; teamId: string; teamName: string; goals: number; assists?: number; yellowCards?: number; redCards?: number };
 
 export type Player = { id: string; name: string; jerseyNumber?: number; position?: "Goalkeeper" | "Defender" | "Midfielder" | "Forward" | "Team"; age?: number; captain?: boolean };
 
-export type Team = { id: string; name: string; played: number; won: number; drawn: number; lost: number; goalsFor?: number; goalsAgainst?: number; points: number; squad?: Player[] };
-
+export type Team = { id: string; name: string; logo?: string; played: number; won: number; drawn: number; lost: number; goalsFor?: number; goalsAgainst?: number; points: number; squad?: Player[] };
 export type KnockoutSettings = {
   currentRound: "Round of 32" | "Round of 16" | "Quarter Final" | "Semi Final" | "Third Place" | "Final";
   editingRound?: "Round of 32" | "Round of 16" | "Quarter Final" | "Semi Final" | "Third Place" | "Final";
@@ -48,6 +54,8 @@ export type Tournament = {
   teams: Team[];
   draw?: DrawMatch[];
   topScorers?: TopScorer[];
+  logo?: string;
+  coverImage?: string;
 };
 
 /* MATCH TYPE */
@@ -85,9 +93,23 @@ export const getTournamentStage = (tournament: Tournament) => {
   return "Final Stage";
 };
 
+/* IMAGE FILES */
+
+// image files that can be passed when creating or editing a tournament
+type TournamentImageFiles = { logoFile?: File | null; coverImageFile?: File | null };
+
 /* CREATE PAYLOAD */
 
-type CreateTournamentPayload = { name: string; description?: string; location?: string; startDate?: string; endDate?: string; category?: "football" | "basketball" | "volleyball" | "tennis" | "chess"; settings?: TournamentSettings; teams?: Team[] };
+type CreateTournamentPayload = {
+  name: string;
+  description?: string;
+  location?: string;
+  startDate?: string;
+  endDate?: string;
+  category?: "football" | "basketball" | "volleyball" | "tennis" | "chess";
+  settings?: TournamentSettings;
+  teams?: Team[];
+} & TournamentImageFiles;
 
 /* HOOK */
 
@@ -116,6 +138,10 @@ const useTournamentInfo = () => {
   const [format, setFormat] = useState("knockout");
   const [teamCount, setTeamCount] = useState(32);
   const [autoMatchups, setAutoMatchups] = useState(true);
+
+  /* IMAGE FORM STATE */
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [coverImageFile, setCoverImageFile] = useState<File | null>(null);
 
   /* KNOCKOUT SETTINGS */
   const [numberOfTeams, setNumberOfTeams] = useState(32);
@@ -228,6 +254,18 @@ const useTournamentInfo = () => {
     }
   };
 
+  /* UPLOAD IMAGES */
+  // validates both files first, then uploads them in parallel.
+  // returns only the URLs that were actually uploaded.
+  const uploadTournamentImages = async (logo?: File | null, cover?: File | null) => {
+    if (logo) validateImage(logo);
+    if (cover) validateImage(cover);
+
+    const [logoUrl, coverUrl] = await Promise.all([logo ? uploadImage(logo, TOURNAMENT_LOGO_TRANSFORM) : Promise.resolve(undefined), cover ? uploadImage(cover, TOURNAMENT_COVER_TRANSFORM) : Promise.resolve(undefined)]);
+
+    return { logo: logoUrl, coverImage: coverUrl };
+  };
+
   /* RESET FORM */
   const resetTournamentForm = () => {
     setName("");
@@ -241,6 +279,8 @@ const useTournamentInfo = () => {
     setNumberOfTeams(32);
     setNumberOfLegs(2);
     setAutoMatchups(true);
+    setLogoFile(null);
+    setCoverImageFile(null);
   };
 
   /* CREATE TOURNAMENT */
@@ -258,6 +298,9 @@ const useTournamentInfo = () => {
       const selectedNumberOfTeams = payload?.settings?.numberOfTeams || numberOfTeams;
       const selectedNumberOfLegs = payload?.settings?.numberOfLegs || numberOfLegs;
 
+      // upload images BEFORE saving, so a failed upload never leaves a half-created tournament
+      const images = await uploadTournamentImages(payload?.logoFile ?? logoFile, payload?.coverImageFile ?? coverImageFile);
+
       const round = selectedNumberOfTeams === 32 ? "Round of 32" : selectedNumberOfTeams === 16 ? "Round of 16" : selectedNumberOfTeams === 8 ? "Quarter Final" : "Semi Final";
 
       const body = {
@@ -267,6 +310,8 @@ const useTournamentInfo = () => {
         startDate: payload?.startDate ?? startDate,
         endDate: payload?.endDate ?? endDate,
         category: payload?.category || category,
+        logo: images.logo || "",
+        coverImage: images.coverImage || "",
         createdBy: userInfo.uid,
         status: "upcoming" as const,
         settings: payload?.settings || {
@@ -290,25 +335,32 @@ const useTournamentInfo = () => {
       return { id: docRef.id, ...body };
     } catch (error) {
       console.error(error);
-      toast.error("Failed to create tournament");
+      toast.error(error instanceof Error && error.message ? error.message : "Failed to create tournament");
     } finally {
       setCreating(false);
     }
   };
 
   /* UPDATE */
-  const editTournament = async (id: string, payload: Partial<Tournament>) => {
+  const editTournament = async (id: string, payload: Partial<Tournament> & TournamentImageFiles) => {
     try {
       setUpdating(true);
 
       const ref = doc(db, "tournaments", id);
 
-      await updateDoc(ref, payload as DocumentData);
+      const { logoFile: newLogoFile, coverImageFile: newCoverFile, ...rest } = payload;
+
+      // a newly chosen file replaces the old image; otherwise the old one is left alone
+      const images = await uploadTournamentImages(newLogoFile, newCoverFile);
+
+      const data = { ...rest, ...(images.logo ? { logo: images.logo } : {}), ...(images.coverImage ? { coverImage: images.coverImage } : {}) };
+
+      await updateDoc(ref, data as DocumentData);
 
       toast.success("Tournament updated");
     } catch (error) {
       console.error(error);
-      toast.error("Failed to update tournament");
+      toast.error(error instanceof Error && error.message ? error.message : "Failed to update tournament");
     } finally {
       setUpdating(false);
     }
@@ -436,6 +488,11 @@ const useTournamentInfo = () => {
 
     category,
     setCategory,
+
+    logoFile,
+    setLogoFile,
+    coverImageFile,
+    setCoverImageFile,
 
     format,
     setFormat,
