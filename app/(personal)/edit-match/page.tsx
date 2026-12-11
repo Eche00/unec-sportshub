@@ -3,10 +3,10 @@ import React from "react";
 
 function page() {
   return (
-    <div className="py-5">
+    <div className="py-5 w-[90%] mx-auto flex flex-col gap-4">
       {/* header */}
       <div className="text-center relative pb-5">
-        <button className="absolute -top-1 left-2 z-30 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation">
+        <button className="absolute -top-1 -left-4 z-30 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M5.5 12.002H19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
             <path d="M10.9999 18.002C10.9999 18.002 5.00001 13.583 5 12.0019C4.99999 10.4208 11 6.00195 11 6.00195" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
@@ -17,7 +17,8 @@ function page() {
       </div>
 
       {/* match card  */}
-      <section className="w-[90%] mx-auto flex flex-col gap-[12px]">
+      <section className=" flex flex-col gap-[12px]">
+        {/* teams  */}
         <div className="py-[20px] bg-[#141414] border border-[#18191B] rounded-xl mb-2">
           <section className="w-[80%] mx-auto flex items-center justify-between">
             {/* team a  */}
@@ -70,6 +71,176 @@ function page() {
           </section>
         </div>
         <Button>Start Match</Button>
+      </section>
+      {/* goals */}
+      <p className="text-[14px] text-[var(--muted)]">MATCH CONTROLS</p>
+      <section className="px-4 flex flex-col gap-4 py-4 bg-[#141414] border border-[#18191B] rounded-xl mb-2">
+        <span className="text-[12px] text-white">Goal(s)</span>
+
+        <div className="grid grid-cols-2 gap-[12px]">
+          {/* team a goal   */}
+          <div className=" w-full h-[90px] bg-linear-to-tr from-[#03A403] to-[#008000] border border-[#18191B] rounded-xl flex flex-col items-center justify-center gap-[4px] relative overflow-hidden">
+            <img src="/football.png" alt="" className="w-[32px] h-[32px] object-cover " />
+            <span className="text-[16px] text-white">Goal</span>
+            <span className="text-[55px] font-bold text-[#FFFFFF33] -rotate-12 absolute -top-3 -right-2 uppercase">Goal</span>
+          </div>
+          {/* team b goal   */}
+          <div className=" w-full h-[90px] bg-linear-to-tr from-[#03A403] to-[#008000] border border-[#18191B] rounded-xl flex flex-col items-center justify-center gap-[4px] relative overflow-hidden">
+            <img src="/football.png" alt="" className="w-[32px] h-[32px] object-cover " />
+            <span className="text-[16px] text-white">Goal</span>
+            <span className="text-[55px] font-bold text-[#FFFFFF33] -rotate-12 absolute -top-3 -right-2 uppercase">Goal</span>
+          </div>
+        </div>
+      </section>
+
+      {/* cards */}
+      <section className="px-4 flex flex-col gap-4 py-4 bg-[#141414] border border-[#18191B] rounded-xl mb-2">
+        <span className="text-[12px] text-white">Card(s)</span>
+
+        <div className="grid grid-cols-2 gap-[12px]">
+          {/* team a goal   */}
+          <div className=" w-full h-[90px] bg-linear-to-tr from-[#FFCC00] to-[#B00020] border border-[#18191B] rounded-xl flex flex-col items-center justify-center gap-[4px] relative overflow-hidden">
+            <span>
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M4 14.6666C4 10.8954 4 9.00977 5.17157 7.8382C6.34315 6.66663 8.22876 6.66663 12 6.66663H14.6667C18.4379 6.66663 20.3235 6.66663 21.4951 7.8382C22.6667 9.00977 22.6667 10.8954 22.6667 14.6666V21.3333C22.6667 25.1045 22.6667 26.9901 21.4951 28.1617C20.3235 29.3333 18.4379 29.3333 14.6667 29.3333H12C8.22876 29.3333 6.34315 29.3333 5.17157 28.1617C4 26.9901 4 25.1045 4 21.3333V14.6666Z"
+                  stroke-width="2"
+                  stroke="white"
+                />
+                <path
+                  d="M22.5665 25.3333C24.0276 24.5165 24.5245 22.7208 25.5184 19.1292L26.924 14.05C27.918 10.4583 28.4149 8.66255 27.5713 7.24783C26.7277 5.8331 24.8731 5.35192 21.1639 4.38956L18.5409 3.70907C14.8316 2.74671 12.977 2.26553 11.5159 3.08232C10.4756 3.66385 9.92409 4.74164 9.33398 6.61044"
+                  stroke-width="2"
+                  stroke="white"
+                />
+              </svg>
+            </span>
+            <span className="text-[16px] text-white">Yellow/Red card</span>
+            <span className="text-[55px] font-bold text-[#FFFFFF33] -rotate-12 absolute -top-3 -right-2 uppercase">CARD</span>
+          </div>
+          {/* team b goal   */}
+          <div className=" w-full h-[90px] bg-linear-to-tr from-[#FFCC00] to-[#B00020] border border-[#18191B] rounded-xl flex flex-col items-center justify-center gap-[4px] relative overflow-hidden">
+            <span>
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M4 14.6666C4 10.8954 4 9.00977 5.17157 7.8382C6.34315 6.66663 8.22876 6.66663 12 6.66663H14.6667C18.4379 6.66663 20.3235 6.66663 21.4951 7.8382C22.6667 9.00977 22.6667 10.8954 22.6667 14.6666V21.3333C22.6667 25.1045 22.6667 26.9901 21.4951 28.1617C20.3235 29.3333 18.4379 29.3333 14.6667 29.3333H12C8.22876 29.3333 6.34315 29.3333 5.17157 28.1617C4 26.9901 4 25.1045 4 21.3333V14.6666Z"
+                  stroke-width="2"
+                  stroke="white"
+                />
+                <path
+                  d="M22.5665 25.3333C24.0276 24.5165 24.5245 22.7208 25.5184 19.1292L26.924 14.05C27.918 10.4583 28.4149 8.66255 27.5713 7.24783C26.7277 5.8331 24.8731 5.35192 21.1639 4.38956L18.5409 3.70907C14.8316 2.74671 12.977 2.26553 11.5159 3.08232C10.4756 3.66385 9.92409 4.74164 9.33398 6.61044"
+                  stroke-width="2"
+                  stroke="white"
+                />
+              </svg>
+            </span>
+            <span className="text-[16px] text-white">Yellow/Red card</span>
+            <span className="text-[55px] font-bold text-[#FFFFFF33] -rotate-12 absolute -top-3 -right-2 uppercase">CARD</span>
+          </div>
+        </div>
+      </section>
+
+      {/* others */}
+      <section className=" flex justify-between gap-3 p-[12px] bg-[#141414] border border-[#18191B] rounded-xl mb-2">
+        {/* team a */}
+        <div className="flex flex-wrap items-center justify-center gap-[4px] w-full">
+          {/* subs  */}
+          <p className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9.625 4.6665H10.5C11.3249 4.6665 11.7374 4.6665 11.9937 4.41022C12.25 4.15394 12.25 3.74146 12.25 2.9165V2.0415" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                <path
+                  d="M1.75 6.9999C1.75 4.10038 4.10043 1.74988 7 1.74988C9.08308 1.74988 10.5553 2.75935 11.6667 4.13204M12.25 6.9999C12.25 9.89936 9.89957 12.2499 7 12.2499C4.91694 12.2499 3.44472 11.2404 2.33333 9.86768"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke="white"
+                />
+                <path d="M4.375 9.33325H3.5C2.67504 9.33325 2.26256 9.33325 2.00628 9.58951C1.75 9.84577 1.75 10.2582 1.75 11.0833V11.9583" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+              </svg>
+            </span>
+            <span className="text-[10px] text-[var(--muted)]">Subs</span>
+          </p>
+          {/* Goal k. */}
+          <p className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.33398 7V12.25" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                <path
+                  d="M4.67243 1.75511C5.34645 1.72214 6.09602 1.84471 6.85925 2.23937C7.84934 2.75135 8.89479 2.94072 9.92957 2.82524C10.8289 2.72487 11.2785 2.67469 11.4729 2.8486C11.6673 3.02252 11.6673 3.39843 11.6673 4.15026V7.75238C11.6673 7.82192 11.6673 7.85662 11.6612 7.89862C11.6383 8.05513 11.5174 8.2355 11.3813 8.31612C11.3448 8.33776 11.3236 8.34645 11.2812 8.36389M2.4751 2.47445C2.42461 2.50936 2.3775 2.54415 2.33398 2.57847V7.08931C2.33398 7.70105 2.33398 8.00689 2.45637 8.09416C2.57875 8.18137 2.93027 8.06003 3.63331 7.81737C4.45194 7.5348 5.56272 7.49029 6.85925 8.16066C7.49666 8.49024 8.12905 8.65888 8.72178 8.72112"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke="white"
+                />
+                <path d="M1.75 1.75L12.25 12.25" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+              </svg>
+            </span>
+            <span className="text-[10px] text-[var(--muted)]">Goalk</span>
+          </p>
+          {/* Corner */}
+          <p className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.33398 4.08337V12.25" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                <path
+                  d="M6.85925 2.28005C4.93119 1.2979 3.41388 1.87334 2.6573 2.4612C2.52093 2.56716 2.45274 2.62014 2.39336 2.74147C2.33398 2.86281 2.33398 2.97581 2.33398 3.2018V8.59361C2.89964 7.95328 4.59661 6.9608 6.85925 8.11335C8.88132 9.1434 10.6022 8.7164 11.4163 8.27138C11.5292 8.20966 11.5857 8.17874 11.6265 8.10997C11.6673 8.04119 11.6673 7.96653 11.6673 7.81719V3.42644C11.6673 2.94314 11.6673 2.70149 11.5522 2.61395C11.4371 2.52641 11.1678 2.60108 10.6291 2.75044C9.70732 3.00603 8.36699 3.0481 6.85925 2.28005Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke="white"
+                />
+              </svg>
+            </span>
+            <span className="text-[10px] text-[var(--muted)]">Corner</span>
+          </p>
+        </div>
+        {/* team b  */}
+        <div className="flex flex-wrap items-center justify-center gap-[4px] w-full">
+          {/* subs  */}
+          <p className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M9.625 4.6665H10.5C11.3249 4.6665 11.7374 4.6665 11.9937 4.41022C12.25 4.15394 12.25 3.74146 12.25 2.9165V2.0415" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                <path
+                  d="M1.75 6.9999C1.75 4.10038 4.10043 1.74988 7 1.74988C9.08308 1.74988 10.5553 2.75935 11.6667 4.13204M12.25 6.9999C12.25 9.89936 9.89957 12.2499 7 12.2499C4.91694 12.2499 3.44472 11.2404 2.33333 9.86768"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke="white"
+                />
+                <path d="M4.375 9.33325H3.5C2.67504 9.33325 2.26256 9.33325 2.00628 9.58951C1.75 9.84577 1.75 10.2582 1.75 11.0833V11.9583" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+              </svg>
+            </span>
+            <span className="text-[10px] text-[var(--muted)]">Subs</span>
+          </p>
+          {/* Goal k. */}
+          <p className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.33398 7V12.25" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                <path
+                  d="M4.67243 1.75511C5.34645 1.72214 6.09602 1.84471 6.85925 2.23937C7.84934 2.75135 8.89479 2.94072 9.92957 2.82524C10.8289 2.72487 11.2785 2.67469 11.4729 2.8486C11.6673 3.02252 11.6673 3.39843 11.6673 4.15026V7.75238C11.6673 7.82192 11.6673 7.85662 11.6612 7.89862C11.6383 8.05513 11.5174 8.2355 11.3813 8.31612C11.3448 8.33776 11.3236 8.34645 11.2812 8.36389M2.4751 2.47445C2.42461 2.50936 2.3775 2.54415 2.33398 2.57847V7.08931C2.33398 7.70105 2.33398 8.00689 2.45637 8.09416C2.57875 8.18137 2.93027 8.06003 3.63331 7.81737C4.45194 7.5348 5.56272 7.49029 6.85925 8.16066C7.49666 8.49024 8.12905 8.65888 8.72178 8.72112"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke="white"
+                />
+                <path d="M1.75 1.75L12.25 12.25" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+              </svg>
+            </span>
+            <span className="text-[10px] text-[var(--muted)]">Goalk</span>
+          </p>
+          {/* Corner */}
+          <p className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.33398 4.08337V12.25" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+                <path
+                  d="M6.85925 2.28005C4.93119 1.2979 3.41388 1.87334 2.6573 2.4612C2.52093 2.56716 2.45274 2.62014 2.39336 2.74147C2.33398 2.86281 2.33398 2.97581 2.33398 3.2018V8.59361C2.89964 7.95328 4.59661 6.9608 6.85925 8.11335C8.88132 9.1434 10.6022 8.7164 11.4163 8.27138C11.5292 8.20966 11.5857 8.17874 11.6265 8.10997C11.6673 8.04119 11.6673 7.96653 11.6673 7.81719V3.42644C11.6673 2.94314 11.6673 2.70149 11.5522 2.61395C11.4371 2.52641 11.1678 2.60108 10.6291 2.75044C9.70732 3.00603 8.36699 3.0481 6.85925 2.28005Z"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke="white"
+                />
+              </svg>
+            </span>
+            <span className="text-[10px] text-[var(--muted)]">Corner</span>
+          </p>
+        </div>
       </section>
     </div>
   );
