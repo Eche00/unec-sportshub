@@ -6,12 +6,12 @@ import { motion } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
 import Loader from "@/components/ui/Loader";
 import useTournamentInfo, { DrawMatch } from "@/utils/logics/usetournamentinfo";
-import useMatchesInfo from "@/utils/logics/usematchesinfo";
 import MatchCard from "@/components/match/MatchCard";
 import Empty from "@/components/ui/Empty";
 import Link from "next/link";
 import NoTournamentData from "@/components/ui/NoTournamentData";
 import TournamentData from "@/components/ui/TournamentData";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 
 function page() {
   const params = useParams<{ name: string }>();
