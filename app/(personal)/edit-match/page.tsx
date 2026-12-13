@@ -503,7 +503,7 @@ function page() {
         </section>
       </section>
 
-      <SelectPlayer />
+      {/* <SelectPlayer /> */}
     </div>
   );
 }
