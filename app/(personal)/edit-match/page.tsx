@@ -1,4 +1,7 @@
 import Button from "@/components/ui/Button";
+import Assisted from "@/components/ui/editmatch/Assisted";
+import CardType from "@/components/ui/editmatch/CardType";
+import Goaltype from "@/components/ui/editmatch/Goaltype";
 import SelectPlayer from "@/components/ui/editmatch/SelectPlayer";
 import React from "react";
 
@@ -106,7 +109,7 @@ function page() {
     <div className="py-5 w-[90%] mx-auto flex flex-col gap-4">
       {/* header */}
       <div className="text-center relative pb-5">
-        <button className="absolute -top-1 -left-4 z-30 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation">
+        <button className="absolute -top-1 -left-4 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M5.5 12.002H19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
             <path d="M10.9999 18.002C10.9999 18.002 5.00001 13.583 5 12.0019C4.99999 10.4208 11 6.00195 11 6.00195" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
@@ -504,6 +507,9 @@ function page() {
       </section>
 
       {/* <SelectPlayer /> */}
+      {/* <Goaltype /> */}
+      {/* <Assisted /> */}
+      {/* <CardType /> */}
     </div>
   );
 }

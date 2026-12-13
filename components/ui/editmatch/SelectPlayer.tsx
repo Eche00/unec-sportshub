@@ -19,6 +19,16 @@ function SelectPlayer() {
             <div key={item} className={`rounded-full transition-all duration-300 w-[64px] h-[5px] bg-[var(--muted)]`} />
           ))}
         </div>
+        <div className="flex items-center justify-between pb-[24px] w-[90%] mx-auto">
+          <p className="text-[14px] text-white">ENFORCERS </p>
+
+          <span>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12.75 0.75L6.75 6.75M6.75 6.75L0.75 12.75M6.75 6.75L12.75 12.75M6.75 6.75L0.75 0.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+            </svg>
+          </span>
+        </div>
+
         {/* players  */}
         <div className="flex flex-col w-[90%] h-[75vh] mx-auto bg-[#121212] rounded-md border border-[#18191B]">
           {filteredPlayers.map((player) => (
