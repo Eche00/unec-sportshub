@@ -1,424 +1,228 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
-import { doc, updateDoc, Timestamp } from "firebase/firestore";
+import { doc, updateDoc, runTransaction, arrayUnion, increment, Timestamp } from "firebase/firestore";
 
 import toast from "react-hot-toast";
 
 import { db } from "@/lib/firebase";
 import { Matches, MatchEvent } from "./useMatchesInfo";
-// type-only import, so there is no runtime circular dependency
-// import type { Matches, MatchEvent } from "./useMatchesInfo";
 
 type UseUpdateMatchParams = { match: Matches | null; setMatch: Dispatch<SetStateAction<Matches | null>>; currentMatch?: Matches; setLoading: Dispatch<SetStateAction<boolean>>; onClose?: () => void };
 
+// an event that is still being filled in through the popups
+type EventDraft = Omit<MatchEvent, "id">;
+
 const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: UseUpdateMatchParams) => {
-  //  STATES
-
   const [timerNow, setTimerNow] = useState(Date.now());
-
   const [events, setEvents] = useState<MatchEvent[]>([]);
-
   const [newEvent, setNewEvent] = useState<Partial<MatchEvent>>({ type: "commentary" });
-
-  //  TIMER TICK
+  const [draft, setDraft] = useState<EventDraft | null>(null);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTimerNow(Date.now());
-    }, 1000);
+    const interval = setInterval(() => setTimerNow(Date.now()), 1000);
 
     return () => clearInterval(interval);
   }, []);
 
-  //  SYNC EVENTS
-
+  // newest event first
   useEffect(() => {
-    if (currentMatch) {
-      setEvents(currentMatch.events || []);
-    }
-  }, [currentMatch]);
+    setEvents([...(match?.events || [])].sort((a, b) => Number(b.id) - Number(a.id)));
+  }, [match?.events]);
 
-  //  MATCH TIME
+  //  TIMER
 
-  const getElapsedSeconds = (activeMatch: Matches) => {
-    const storedElapsed = activeMatch.elapsedSeconds ?? 0;
+  const getElapsedSeconds = (target: Matches) => {
+    const stored = target.elapsedSeconds ?? 0;
+    const startedAt: number | undefined = target.timerStartedAt?.toMillis?.() ?? target.timerStartedAt;
 
-    if (activeMatch.status !== "live" || !activeMatch.timerStartedAt) {
-      return storedElapsed;
-    }
+    if (target.status !== "live" || !startedAt) return stored;
 
-    let startedAt = 0;
-
-    if (activeMatch.timerStartedAt?.toMillis) {
-      startedAt = activeMatch.timerStartedAt.toMillis();
-    } else if (typeof activeMatch.timerStartedAt === "number") {
-      startedAt = activeMatch.timerStartedAt;
-    }
-
-    if (!startedAt) {
-      return storedElapsed;
-    }
-
-    const runningSeconds = Math.max(0, Math.floor((timerNow - startedAt) / 1000));
-
-    return storedElapsed + runningSeconds;
+    return stored + Math.max(0, Math.floor((timerNow - startedAt) / 1000));
   };
 
-  const matchElapsedSeconds = useMemo(() => {
-    const activeMatch = match || currentMatch;
+  const activeMatch = match || currentMatch;
+  const matchElapsedSeconds = activeMatch ? getElapsedSeconds(activeMatch) : 0;
 
-    return activeMatch ? getElapsedSeconds(activeMatch) : 0;
-  }, [match, currentMatch, timerNow]);
+  const getMatchTime = (target: Matches) => {
+    const total = getElapsedSeconds(target);
 
-  const getMatchTime = (match: Matches) => {
-    const totalSeconds = getElapsedSeconds(match);
-
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-
-    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
   };
 
-  //  UPDATE FIELD (local only)
+  //  SAVE TO FIRESTORE
 
-  const handleManageChange = <K extends keyof Matches>(field: K, value: Matches[K]) => {
-    setMatch((prev) => {
-      if (!prev) return prev;
-
-      return { ...prev, [field]: value };
-    });
-  };
-
-  //  UPDATE MATCH
-
-  const handleUpdateMatch = async (id: string, matchData: Partial<Matches>) => {
+  const handleUpdateMatch = async (id: string, data: Partial<Matches>, successMessage = "Match updated successfully", errorMessage = "Failed to update match") => {
     try {
       setLoading(true);
 
-      const ref = doc(db, "matches", id);
+      const cleanedData = Object.fromEntries(Object.entries(data).filter(([_, value]) => value !== undefined));
 
-      const cleanedData = Object.fromEntries(Object.entries(matchData).filter(([_, value]) => value !== undefined));
+      await updateDoc(doc(db, "matches", id), cleanedData);
 
-      await updateDoc(ref, cleanedData);
-
-      toast.success("Match updated successfully");
+      toast.success(successMessage);
+      return true;
     } catch (error) {
       console.error(error);
 
-      toast.error("Failed to update match");
+      toast.error(errorMessage);
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
-  //  SAVE MANAGED MATCH
+  //  START, HALFTIME, SECOND HALF, END
+
+  // saves the change, then shows it on screen straight away
+  const changeStatus = async (id: string, data: Partial<Matches>, successMessage: string, errorMessage: string) => {
+    const saved = await handleUpdateMatch(id, data, successMessage, errorMessage);
+
+    if (saved) setMatch((prev) => (prev?.id === id ? { ...prev, ...data } : prev));
+  };
+
+  const startMatch = (id: string) => changeStatus(id, { status: "live", isLive: true, isHalftime: false, currentHalf: 1, timerStartedAt: Timestamp.now(), elapsedSeconds: 0 }, "Match started", "Failed to start match");
+
+  const pauseMatch = (id: string) => changeStatus(id, { status: "halftime", isLive: false, isHalftime: true, timerStartedAt: null, elapsedSeconds: matchElapsedSeconds }, "Halftime", "Failed to pause match");
+
+  const continueMatch = (id: string) => changeStatus(id, { status: "live", isLive: true, isHalftime: false, currentHalf: 2, timerStartedAt: Timestamp.now() }, "Second half started", "Failed to start second half");
+
+  const endMatch = (id: string) => changeStatus(id, { status: "finished", isLive: false, isHalftime: false, timerStartedAt: null, elapsedSeconds: matchElapsedSeconds }, "Match ended", "Failed to end match");
+
+  // same actions for the match on screen (kept so existing components still work)
+  const handleStartMatch = async () => {
+    if (match) await startMatch(match.id);
+  };
+  const handleHalftime = async () => {
+    if (match) await pauseMatch(match.id);
+  };
+  const handleContinueMatch = async () => {
+    if (match) await continueMatch(match.id);
+  };
+  const handleEndMatch = async () => {
+    if (match) await endMatch(match.id);
+  };
+
+  //  EDIT THE MATCH
+
+  // changes local state only; handleManageMatch saves it
+  const handleManageChange = <K extends keyof Matches>(field: K, value: Matches[K]) => {
+    setMatch((prev) => (prev ? { ...prev, [field]: value } : prev));
+  };
 
   const handleManageMatch = async (e?: React.FormEvent | React.MouseEvent) => {
     e?.preventDefault();
 
     if (!match) return;
 
-    await handleUpdateMatch(match.id, {
-      scoreA: match.scoreA,
-      scoreB: match.scoreB,
-      status: match.status,
-      currentHalf: match.currentHalf,
-      isHalftime: match.isHalftime,
-      isLive: match.isLive,
-      events: match.events || [],
+    const { scoreA, scoreB, status, currentHalf, isHalftime, isLive, formationA, formationB } = match;
 
-      formationA: match.formationA,
-      formationB: match.formationB,
+    await handleUpdateMatch(match.id, { scoreA, scoreB, status, currentHalf, isHalftime, isLive, formationA, formationB, events: match.events || [] });
+
+    onClose?.();
+  };
+
+  //  EVENTS
+
+  // football minutes start at 1
+  const currentMinute = () => Math.floor(matchElapsedSeconds / 60) + 1;
+
+  // the one place an event is saved; a goal also adds to that side's score
+  const recordEvent = (details: EventDraft) => {
+    if (!match) return false;
+
+    if (details.type !== "commentary" && match.status !== "live" && match.status !== "halftime") {
+      toast.error("Start the match first");
+      return false;
+    }
+
+    // Firestore rejects undefined values
+    const event = { ...Object.fromEntries(Object.entries(details).filter(([_, value]) => value !== undefined)), id: Date.now().toString() } as MatchEvent;
+    const score = event.type === "goal" && event.team ? { [`score${event.team}`]: increment(1) } : {};
+
+    // not awaited, so the screen doesn't wait on a slow network
+    updateDoc(doc(db, "matches", match.id), { events: arrayUnion(event), ...score }).catch((error) => {
+      console.error(error);
+      toast.error("Failed to save event");
     });
 
-    if (onClose) {
-      onClose();
+    return true;
+  };
+
+  // goal, card or sub: call when a side is clicked, so the time is taken then
+  const beginEvent = (type: "goal" | "yellow" | "sub", team: "A" | "B") => setDraft({ type, team, minute: currentMinute() });
+
+  // call after each popup choice (goal type, player, red card...)
+  const updateDraft = (details: Partial<EventDraft>) => setDraft((prev) => (prev ? { ...prev, ...details } : prev));
+
+  const cancelEvent = () => setDraft(null);
+
+  // call on the last choice, passing that choice in
+  const saveDraft = (lastChoice: Partial<EventDraft> = {}) => {
+    if (!draft) return false;
+
+    const event = { ...draft, ...lastChoice };
+
+    if (!event.player || (event.type === "goal" && !event.goalType) || (event.type === "sub" && !event.playerIn)) {
+      toast.error("Please complete the selection");
+      return false;
+    }
+
+    // an own goal has no assist
+    if (event.goalType === "owngoal") {
+      delete event.assist;
+      delete event.assistId;
+    }
+
+    const saved = recordEvent(event);
+    if (saved) setDraft(null);
+    return saved;
+  };
+
+  // corner, goal kick and offside save on one click
+  const addTeamEvent = (type: "corner" | "goalkick" | "offside", team: "A" | "B") => recordEvent({ type, team, minute: currentMinute() });
+
+  const addCommentary = (text: string) => {
+    if (!text.trim()) return false;
+
+    return recordEvent({ type: "commentary", text: text.trim(), minute: match?.status === "upcoming" ? undefined : currentMinute() });
+  };
+
+  // removes the event, and takes the score back if it was a goal
+  const undoEvent = async (eventId: string) => {
+    if (!match) return;
+
+    try {
+      const ref = doc(db, "matches", match.id);
+
+      await runTransaction(db, async (transaction) => {
+        const list: MatchEvent[] = (await transaction.get(ref)).data()?.events || [];
+        const event = list.find((item) => item.id === eventId);
+
+        if (!event) return; // already undone
+
+        const score = event.type === "goal" && event.team ? { [`score${event.team}`]: increment(-1) } : {};
+        transaction.update(ref, { events: list.filter((item) => item.id !== eventId), ...score });
+      });
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to undo");
     }
   };
 
-  //  ADD EVENT
-
+  // for any component still using newEvent
   const addEvent = async () => {
-    if (!newEvent.type || !match) return;
-
-    // VALIDATION
-
-    // COMMENTARY
-    if (newEvent.type === "commentary" && !newEvent.text?.trim()) {
-      return;
-    }
-
-    // GOAL / CARDS
-    if (newEvent.type === "goal" || newEvent.type === "yellow" || newEvent.type === "red") {
-      // Minute is required
-      if (newEvent.minute === undefined || newEvent.minute === null || Number.isNaN(newEvent.minute)) {
-        return;
-      }
-
-      // Team is required
-      if (!newEvent.team) {
-        return;
-      }
-
-      // Player is required
-      if (!newEvent.player?.trim()) {
-        return;
-      }
-    }
-
-    // CREATE EVENT
-    const event: MatchEvent = {
-      id: Date.now().toString(),
-
-      type: newEvent.type,
-    };
-
-    // NON-COMMENTARY FIELDS
-    if (newEvent.type !== "commentary") {
-      event.minute = newEvent.minute;
-
-      event.team = newEvent.team;
-
-      event.player = newEvent.player?.trim();
-    }
-
-    // COMMENTARY
-    if (newEvent.type === "commentary") {
-      event.text = newEvent.text!.trim();
-    }
-
-    // CREATE UPDATED MATCH
-    const updatedMatch = { ...match };
-
-    // AUTO SCORE
-    if (event.type === "goal") {
-      if (event.team === "A") {
-        updatedMatch.scoreA += 1;
-      }
-
-      if (event.team === "B") {
-        updatedMatch.scoreB += 1;
-      }
-    }
-
-    // ADD EVENT
-    const updatedEvents = [event, ...(match.events || [])];
-
-    updatedMatch.events = updatedEvents;
-
-    // UPDATE LOCAL STATE
-    setMatch(updatedMatch);
-
-    setEvents(updatedEvents);
-
-    // RESET FORM
-    setNewEvent({ type: "commentary" });
-
-    // SAVE UPDATED MATCH TO FIRESTORE
-    await handleUpdateMatch(updatedMatch.id, {
-      scoreA: updatedMatch.scoreA,
-      scoreB: updatedMatch.scoreB,
-      status: updatedMatch.status,
-      currentHalf: updatedMatch.currentHalf,
-      isHalftime: updatedMatch.isHalftime,
-      isLive: updatedMatch.isLive,
-      events: updatedMatch.events || [],
-    });
-  };
-
-  //  START MATCH
-
-  const startMatch = async (id: string) => {
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", id);
-
-      const startedAt = Timestamp.now();
-
-      await updateDoc(ref, { status: "live", isLive: true, currentHalf: 1, isHalftime: false, timerStartedAt: startedAt, elapsedSeconds: 0 });
-
-      // Immediately update local state
-      setMatch((prev) => (prev ? { ...prev, status: "live", isLive: true, currentHalf: 1, isHalftime: false, timerStartedAt: startedAt, elapsedSeconds: 0 } : prev));
-
-      toast.success("Match started");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to start match");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  HALFTIME
-
-  const pauseMatch = async (id: string) => {
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", id);
-
-      const currentElapsed = matchElapsedSeconds;
-
-      await updateDoc(ref, { status: "halftime", isLive: false, isHalftime: true, elapsedSeconds: currentElapsed, timerStartedAt: null });
-
-      toast.success("Halftime");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to pause match");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  CONTINUE MATCH
-
-  const continueMatch = async (id: string) => {
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", id);
-
-      const startedAt = Timestamp.now();
-
-      const storedElapsed = match?.elapsedSeconds ?? 0;
-
-      await updateDoc(ref, { status: "live", isLive: true, currentHalf: 2, isHalftime: false, timerStartedAt: startedAt, elapsedSeconds: storedElapsed });
-
-      setMatch((prev) => (prev ? { ...prev, status: "live", isLive: true, currentHalf: 2, isHalftime: false, timerStartedAt: startedAt, elapsedSeconds: storedElapsed } : prev));
-
-      toast.success("Second half started");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to continue match");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  END MATCH
-
-  const endMatch = async (id: string) => {
-    try {
-      setLoading(true);
-
-      const currentElapsed = matchElapsedSeconds;
-
-      const ref = doc(db, "matches", id);
-
-      await updateDoc(ref, { status: "finished", isLive: false, isHalftime: false, elapsedSeconds: currentElapsed, timerStartedAt: null });
-
-      setMatch((prev) => (prev ? { ...prev, status: "finished", isLive: false, isHalftime: false, elapsedSeconds: currentElapsed, timerStartedAt: null } : prev));
-
-      toast.success("Match ended");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to end match");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  HANDLE START
-
-  const handleStartMatch = async () => {
-    if (!match) return;
-
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", match.id);
-
-      const now = Timestamp.now();
-
-      await updateDoc(ref, { status: "live", isLive: true, isHalftime: false, currentHalf: match.currentHalf || 1, timerStartedAt: now });
-
-      setMatch((prev) => (prev ? { ...prev, status: "live", isLive: true, isHalftime: false, currentHalf: prev.currentHalf || 1, timerStartedAt: now } : prev));
-
-      toast.success("Match started");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to start match");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  HANDLE HALFTIME
-
-  const handleHalftime = async () => {
-    if (!match) return;
-
-    const currentElapsed = matchElapsedSeconds;
-
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", match.id);
-
-      await updateDoc(ref, { status: "halftime", isLive: false, isHalftime: true, elapsedSeconds: currentElapsed, timerStartedAt: null });
-
-      setMatch((prev) => (prev ? { ...prev, status: "halftime", isLive: false, isHalftime: true, elapsedSeconds: currentElapsed, timerStartedAt: null } : prev));
-
-      toast.success("Halftime");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to pause match");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  HANDLE CONTINUE
-
-  const handleContinueMatch = async () => {
-    if (!match) return;
-
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", match.id);
-
-      const now = Timestamp.now();
-
-      await updateDoc(ref, { status: "live", isLive: true, isHalftime: false, currentHalf: 2, timerStartedAt: now });
-
-      setMatch((prev) => (prev ? { ...prev, status: "live", isLive: true, isHalftime: false, currentHalf: 2, timerStartedAt: now } : prev));
-
-      toast.success("Second half started");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to start second half");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  //  HANDLE END
-
-  const handleEndMatch = async () => {
-    if (!match) return;
-
-    try {
-      setLoading(true);
-
-      const ref = doc(db, "matches", match.id);
-
-      const finalElapsed = matchElapsedSeconds;
-
-      await updateDoc(ref, { status: "finished", isLive: false, isHalftime: false, elapsedSeconds: finalElapsed, timerStartedAt: null });
-
-      setMatch((prev) => (prev ? { ...prev, status: "finished", isLive: false, isHalftime: false, elapsedSeconds: finalElapsed, timerStartedAt: null } : prev));
-
-      toast.success("Match ended");
-    } catch (error) {
-      console.error(error);
-      toast.error("Failed to end match");
-    } finally {
-      setLoading(false);
+    const { type, minute, team } = newEvent;
+    const player = newEvent.player?.trim();
+
+    if (!type) return;
+
+    if (type === "commentary") {
+      if (addCommentary(newEvent.text || "")) setNewEvent({ type: "commentary" });
+    } else if (minute !== undefined && !Number.isNaN(minute) && team && player) {
+      if (recordEvent({ type, minute, team, player })) setNewEvent({ type: "commentary" });
     }
   };
 
@@ -431,6 +235,15 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
     newEvent,
     setNewEvent,
     addEvent,
+
+    draft,
+    beginEvent,
+    updateDraft,
+    saveDraft,
+    cancelEvent,
+    addTeamEvent,
+    addCommentary,
+    undoEvent,
 
     handleManageChange,
     handleManageMatch,

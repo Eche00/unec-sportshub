@@ -9,7 +9,6 @@ import { collection, doc, addDoc, deleteDoc, onSnapshot } from "firebase/firesto
 import toast from "react-hot-toast";
 
 import { db } from "@/lib/firebase";
-import useTournamentInfo from "../usetournamentinfo";
 import { useUserInfo } from "../userinfo";
 import useUpdateMatch from "./useUpdateMatch";
 
@@ -94,11 +93,22 @@ export type MatchEvent = {
 
   minute?: number;
 
-  type: "goal" | "yellow" | "red" | "commentary";
+  type: "goal" | "yellow" | "red" | "sub" | "corner" | "goalkick" | "offside" | "commentary";
 
-  player?: string;
-
+  // the side that was clicked (for an own goal, the side that gets the score)
   team?: "A" | "B";
+
+  // scorer, carded player, or the player going off
+  player?: string;
+  playerId?: string;
+
+  goalType?: "penalty" | "freekick" | "openplay" | "owngoal";
+  assist?: string;
+  assistId?: string;
+
+  // the player coming on
+  playerIn?: string;
+  playerInId?: string;
 
   text?: string;
 };
@@ -109,7 +119,6 @@ export type MatchTeamSelection = { id: string; name: string; logo?: string };
 //  HOOK
 
 const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
-  const { tournaments } = useTournamentInfo();
   const { userInfo } = useUserInfo();
   const router = useRouter();
 
@@ -152,7 +161,7 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
 
   const [time, setTime] = useState("");
 
-  const [status, setStatus] = useState<"live" | "finished" | "upcoming" | "halftime">("upcoming");
+  const [status, setStatus] = useState<Matches["status"]>("upcoming");
 
   //  FIREBASE
 
@@ -217,32 +226,20 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
 
   const updateMatch = useUpdateMatch({ match, setMatch, currentMatch, setLoading, onClose });
 
-  //  ESC CLOSE
+  //  MODAL: close on ESC and lock page scroll
 
   useEffect(() => {
     if (!onClose) return;
 
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
-      }
+      if (e.key === "Escape") onClose();
     };
 
     window.addEventListener("keydown", handleEsc);
-
-    return () => {
-      window.removeEventListener("keydown", handleEsc);
-    };
-  }, [onClose]);
-
-  //  LOCK SCROLL
-
-  useEffect(() => {
-    if (!onClose) return;
-
     document.body.style.overflow = "hidden";
 
     return () => {
+      window.removeEventListener("keydown", handleEsc);
       document.body.style.overflow = "auto";
     };
   }, [onClose]);
@@ -436,22 +433,22 @@ const useMatchesInfo = (onClose?: () => void, matchId?: string) => {
       return;
     }
 
-    const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
-
+    // handleCreateMatch fills in the defaults for empty ids and logos
     const matchData = {
       name: `${teamA} vs ${teamB}`,
       teamA,
       teamB,
-      teamAId: teamAId || undefined,
-      teamBId: teamBId || undefined,
-      teamALogo: teamALogo || undefined,
-      teamBLogo: teamBLogo || undefined,
+      teamAId,
+      teamBId,
+      teamALogo,
+      teamBLogo,
       location,
       date,
       time,
       status,
-      round: round || undefined,
       tournamentId: useTournament ? selectedTournamentId : undefined,
+      // Firestore rejects undefined values, so only add these when chosen
+      ...(round ? { round } : {}),
       ...(formationA ? { formationA } : {}),
       ...(formationB ? { formationB } : {}),
     };
