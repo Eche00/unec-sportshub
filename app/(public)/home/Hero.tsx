@@ -1,4 +1,4 @@
-import useMatchesInfo from "@/utils/logics/usematchesinfo";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 import { useUserInfo } from "@/utils/logics/userinfo";
 import { SportsSoccer } from "@mui/icons-material";
 import React, { useEffect, useMemo, useState } from "react";

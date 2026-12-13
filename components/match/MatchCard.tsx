@@ -3,8 +3,7 @@
 import React from "react";
 
 import { AnimatePresence } from "framer-motion";
-
-import useMatchesInfo, { Matches } from "@/utils/logics/usematchesinfo";
+import useMatchesInfo, { Matches } from "@/utils/logics/matches/useMatchesInfo";
 
 type MatchCardProps = Matches & { onAdminClick?: (id: string) => void; matchMinute?: string };
 

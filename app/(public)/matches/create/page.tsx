@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/usematchesinfo";
+import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/matches/useMatchesInfo";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";

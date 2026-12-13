@@ -2,11 +2,11 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import useMatchesInfo from "@/utils/logics/usematchesinfo";
 import { Person, Person2, SportsMma, SportsSoccer } from "@mui/icons-material";
 import Loader from "@/components/ui/Loader";
 import Empty from "@/components/ui/Empty";
 import useTournamentInfo from "@/utils/logics/usetournamentinfo";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 
 export default function Page() {
   const params = useParams();

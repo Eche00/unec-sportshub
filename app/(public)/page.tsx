@@ -11,8 +11,8 @@ import Empty from "@/components/ui/Empty";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import NoTeam from "@/components/ui/NoTeam";
-import useMatchesInfo from "@/utils/logics/usematchesinfo";
 import MatchCard from "@/components/match/MatchCard";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 
 export default function Page() {
   const user = auth.currentUser;

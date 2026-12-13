@@ -1,12 +1,12 @@
 "use client";
 
 import MatchCard from "@/components/match/MatchCard";
-import useMatchesInfo from "@/utils/logics/usematchesinfo";
 import Empty from "@/components/ui/Empty";
 import Loader from "@/components/ui/Loader";
 import { useMemo, useState } from "react";
 import { useUserInfo } from "@/utils/logics/userinfo";
 import CreateMatchesCta from "./CreateMatchesCta";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 
 export default function Page() {
   const { loading, search, setSearch, isEmpty, hasMatches, filteredMatches, getMatchTime } = useMatchesInfo();
