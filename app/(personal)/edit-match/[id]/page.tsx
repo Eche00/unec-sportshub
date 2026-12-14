@@ -6,6 +6,7 @@ import toast from "react-hot-toast";
 import Button from "@/components/ui/Button";
 import SelectPlayer, { PickedPlayer } from "@/components/ui/editmatch/SelectPlayer";
 import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
+import Loader from "@/components/ui/Loader";
 
 const yellowcard = (
   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -147,7 +148,7 @@ function Page() {
   const [step, setStep] = useState<Step>(null);
   const [text, setText] = useState("");
 
-  if (!match) return <p className="p-5 text-center text-[var(--muted)]">{loading ? "Loading..." : "Match not found"}</p>;
+  if (!match) return <Loader />;
 
   const playing = match.status === "live" || match.status === "halftime";
   const close = () => {
@@ -213,7 +214,10 @@ function Page() {
     <div className="py-5 w-[90%] mx-auto flex flex-col gap-4">
       <div className="text-center relative pb-5">
         <button onClick={() => router.back()} className="absolute -top-1 -left-4 flex items-center justify-center w-11 h-11 rounded-full cursor-pointer touch-manipulation text-white text-[24px]">
-          ←
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5.5 12.002H19" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+            <path d="M10.9999 18.002C10.9999 18.002 5.00001 13.583 5 12.0019C4.99999 10.4208 11 6.00195 11 6.00195" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+          </svg>
         </button>
         <h2 className="text-[20px] font-medium tracking-tight text-[var(--foreground)]">Match Updates</h2>
       </div>
@@ -241,84 +245,86 @@ function Page() {
           {mainLabel}
         </Button>
       </section>
-
-      <p className="text-[14px] text-[var(--muted)]">MATCH CONTROLS</p>
-      <section className={box}>
-        <span className="text-[12px] text-white">Goal(s)</span>
-        <div className="grid grid-cols-2 gap-[12px]">
-          {sides.map((side) => (
-            <div key={side} onClick={() => open("goal", side, "goalType")} className={`${tile} from-[#03A403] to-[#008000]`}>
-              <img src="/football.png" alt="" className="w-[32px] h-[32px] object-cover" />
-              <span className="text-[16px] text-white">Goal</span>
-              <span className={watermark}>Goal</span>
+      {match.status === "live" && (
+        <>
+          <p className="text-[14px] text-[var(--muted)]">MATCH CONTROLS</p>
+          <section className={box}>
+            <span className="text-[12px] text-white">Goal(s)</span>
+            <div className="grid grid-cols-2 gap-[12px]">
+              {sides.map((side) => (
+                <div key={side} onClick={() => open("goal", side, "goalType")} className={`${tile} from-[#03A403] to-[#008000]`}>
+                  <img src="/football.png" alt="" className="w-[32px] h-[32px] object-cover" />
+                  <span className="text-[16px] text-white">Goal</span>
+                  <span className={watermark}>Goal</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <section className={box}>
-        <span className="text-[12px] text-white">Card(s)</span>
-        <div className="grid grid-cols-2 gap-[12px]">
-          {sides.map((side) => (
-            <div key={side} onClick={() => open("yellow", side, "cardType")} className={`${tile} from-[#FFCC00] to-[#B00020]`}>
-              <span className="[&_svg]:w-[32px] [&_svg]:h-[32px] [&_path]:fill-none [&_path]:stroke-white">{yellowcard}</span>
-              <span className="text-[16px] text-white">Yellow/Red card</span>
-              <span className={watermark}>CARD</span>
+          <section className={box}>
+            <span className="text-[12px] text-white">Card(s)</span>
+            <div className="grid grid-cols-2 gap-[12px]">
+              {sides.map((side) => (
+                <div key={side} onClick={() => open("yellow", side, "cardType")} className={`${tile} from-[#FFCC00] to-[#B00020]`}>
+                  <span className="[&_svg]:w-[32px] [&_svg]:h-[32px] [&_path]:fill-none [&_path]:stroke-white">{yellowcard}</span>
+                  <span className="text-[16px] text-white">Yellow/Red card</span>
+                  <span className={watermark}>CARD</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
 
-      <section className="flex justify-between gap-3 p-[12px] bg-[#141414] border border-[#18191B] rounded-xl mb-2">
-        {sides.map((side) => (
-          <div key={side} className="flex flex-wrap items-center justify-center gap-[4px] w-full">
-            {(
-              [
-                ["Subs", subicon, () => open("sub", side, "off")],
-                ["Goalk", offside, () => addTeamEvent("goalkick", side)],
-                ["Corner", cornerkick, () => addTeamEvent("corner", side)],
-              ] as const
-            ).map(([label, icon, action]) => (
-              <button key={label} onClick={action} className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
-                <span className="[&_path]:stroke-white">{icon}</span>
-                <span className="text-[10px] text-[var(--muted)]">{label}</span>
-              </button>
+          <section className="flex justify-between gap-3 p-[12px] bg-[#141414] border border-[#18191B] rounded-xl mb-2">
+            {sides.map((side) => (
+              <div key={side} className="flex flex-wrap items-center justify-center gap-[4px] w-full">
+                {(
+                  [
+                    ["Subs", subicon, () => open("sub", side, "off")],
+                    ["Goalk", offside, () => addTeamEvent("goalkick", side)],
+                    ["Corner", cornerkick, () => addTeamEvent("corner", side)],
+                  ] as const
+                ).map(([label, icon, action]) => (
+                  <button key={label} onClick={action} className="p-[12px] flex flex-col gap-[2px] items-center justify-center border border-[#18191B] rounded-xl">
+                    <span className="[&_path]:stroke-white">{icon}</span>
+                    <span className="text-[10px] text-[var(--muted)]">{label}</span>
+                  </button>
+                ))}
+              </div>
             ))}
-          </div>
-        ))}
-      </section>
+          </section>
 
-      <section className="flex flex-col gap-3 mb-2">
-        <div className="relative bg-[#141414] border border-[#18191B] rounded-xl">
-          <textarea value={text} onChange={(e) => setText(e.target.value)} className="w-full h-[139px] p-[12px] outline-[var(--primary)] rounded-xl" placeholder="Additional match events/commentary or summary...." />
-          <button onClick={() => addCommentary(text) && setText("")} className="!w-[22px] !h-[22px] rounded-md bg-[var(--primary)] flex items-center justify-center absolute bottom-4 right-2 text-white">
-            ↑
-          </button>
-        </div>
-
-        <p className="text-[14px] text-[var(--muted)]">MATCH EVENTS</p>
-        <section className="bg-[#141414] border border-[#18191B] p-[12px] rounded-xl flex flex-col gap-[10px]">
-          {events.map((event) => (
-            <div key={event.id} className="relative w-full flex flex-col gap-[9px] p-[12px] border border-[#18191B] rounded-xl">
-              <span className="text-[12px] text-[var(--muted)] flex items-center gap-[8px]">
-                {info[event.type][0]}
-                {event.goalType && ` (${goalTypes[event.goalType]})`}
-                {info[event.type][1]}
-              </span>
-              {event.team && <p className="text-[14px] text-white">{event.team === "A" ? match.teamA : match.teamB}</p>}
-              <span className="text-[12px] text-[var(--muted)] pr-8">
-                {event.type === "sub" ? `${event.player} off, ${event.playerIn} on` : event.text || event.player}
-                {event.assist && `, assist: ${event.assist}`}
-              </span>
-              <button onClick={() => undoEvent(event.id)} className="absolute top-2 right-2 text-[12px] text-[var(--muted)] border border-[#18191B] py-[8px] px-[16px] rounded-xl">
-                Undo ↩
+          <section className="flex flex-col gap-3 mb-2">
+            <div className="relative bg-[#141414] border border-[#18191B] rounded-xl">
+              <textarea value={text} onChange={(e) => setText(e.target.value)} className="w-full h-[139px] p-[12px] outline-[var(--primary)] rounded-xl" placeholder="Additional match events/commentary or summary...." />
+              <button onClick={() => addCommentary(text) && setText("")} className="!w-[22px] !h-[22px] rounded-md bg-[var(--primary)] flex items-center justify-center absolute bottom-4 right-2 text-white">
+                ↑
               </button>
-              {event.minute !== undefined && <span className="absolute bottom-2 right-2 text-[12px] text-white">{event.minute}&apos;</span>}
             </div>
-          ))}
-        </section>
-      </section>
 
+            <p className="text-[14px] text-[var(--muted)]">MATCH EVENTS</p>
+            <section className="bg-[#141414] border border-[#18191B] p-[12px] rounded-xl flex flex-col gap-[10px]">
+              {events.map((event) => (
+                <div key={event.id} className="relative w-full flex flex-col gap-[9px] p-[12px] border border-[#18191B] rounded-xl">
+                  <span className="text-[12px] text-[var(--muted)] flex items-center gap-[8px]">
+                    {info[event.type][0]}
+                    {event.goalType && ` (${goalTypes[event.goalType]})`}
+                    {info[event.type][1]}
+                  </span>
+                  {event.team && <p className="text-[14px] text-white">{event.team === "A" ? match.teamA : match.teamB}</p>}
+                  <span className="text-[12px] text-[var(--muted)] pr-8">
+                    {event.type === "sub" ? `${event.player} off, ${event.playerIn} on` : event.text || event.player}
+                    {event.assist && `, assist: ${event.assist}`}
+                  </span>
+                  <button onClick={() => undoEvent(event.id)} className="absolute top-2 right-2 text-[12px] text-[var(--muted)] border border-[#18191B] py-[8px] px-[16px] rounded-xl">
+                    Undo ↩
+                  </button>
+                  {event.minute !== undefined && <span className="absolute bottom-2 right-2 text-[12px] text-white">{event.minute}&apos;</span>}
+                </div>
+              ))}
+            </section>
+          </section>
+        </>
+      )}
       {step === "goalType" && (
         <Options
           title="Goal type"
