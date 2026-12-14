@@ -3,8 +3,8 @@
 import { useMemo } from "react";
 import Empty from "@/components/ui/Empty";
 import Loader from "@/components/ui/Loader";
-import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import { useUserInfo } from "@/utils/logics/userinfo";
+import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
 
 type Tournament = { id: string; name: string; category?: string; status?: string; startDate?: string; endDate?: string; location?: string };
 

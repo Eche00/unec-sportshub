@@ -1,7 +1,7 @@
 "use client";
 
+import { MatchRound } from "@/utils/logics/matches/useMatchesInfo";
 import React from "react";
-import { MatchRound } from "@/utils/logics/usematchesinfo";
 
 type SelectRoundProps = { onClose: () => void; onSelect: (round: MatchRound) => void; selectedRound?: MatchRound | "" };
 
