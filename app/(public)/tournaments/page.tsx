@@ -1,13 +1,13 @@
 "use client";
 
 import Empty from "@/components/ui/Empty";
-import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Hero from "../home/Hero";
 import { useUserInfo } from "@/utils/logics/userinfo";
 import { useMemo, useState } from "react";
 import CreateTournamentCta from "./CreateTournamentCta";
+import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
 
 export default function Page() {
   const router = useRouter();

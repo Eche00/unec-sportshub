@@ -1,8 +1,6 @@
 import { useRouter } from "next/navigation";
 import React from "react";
 import MatchCard from "../match/MatchCard";
-import { Matches } from "@/utils/logics/usematchesinfo";
-import { Tournament } from "@/utils/logics/usetournamentinfo";
 import TopScorers from "./TopScorers";
 
 export interface TournamentPlayer {
@@ -16,12 +14,10 @@ export interface TournamentPlayer {
 }
 
 interface tournamentProps {
-  tournament: Tournament;
-  tournamentMatches: Matches[];
   sortedPlayers: TournamentPlayer[];
 }
 
-function TournamentData({ tournament, tournamentMatches, sortedPlayers }: tournamentProps) {
+function TournamentData({ sortedPlayers }: tournamentProps) {
   const router = useRouter();
 
   return (
@@ -38,9 +34,6 @@ function TournamentData({ tournament, tournamentMatches, sortedPlayers }: tourna
             </svg>
           </span>
         </div>
-        {tournamentMatches.slice(0, 1).map((match) => (
-          <MatchCard key={match.id} {...match} />
-        ))}
       </section>
 
       {/* top scorers  */}

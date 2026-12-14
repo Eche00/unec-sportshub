@@ -5,13 +5,13 @@ import { ArrowDropDown, Close, EmojiEvents, EventBusy } from "@mui/icons-materia
 import { motion } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
 import Loader from "@/components/ui/Loader";
-import useTournamentInfo, { DrawMatch } from "@/utils/logics/usetournamentinfo";
 import MatchCard from "@/components/match/MatchCard";
 import Empty from "@/components/ui/Empty";
 import Link from "next/link";
 import NoTournamentData from "@/components/ui/NoTournamentData";
 import TournamentData from "@/components/ui/TournamentData";
 import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
+import useTournamentInfo, { DrawMatch } from "@/utils/logics/tournaments/useTournamentInfo";
 
 function page() {
   const params = useParams<{ name: string }>();
@@ -42,32 +42,6 @@ function page() {
   const statLabels = { goals: "Goals", assists: "Assists", yellowCards: "Yellow Cards", redCards: "Red Cards" };
 
   const ROUND_ORDER: DrawMatch["round"][] = ["Round of 32", "Round of 16", "Quarter Final", "Semi Final", "Third Place", "Final"];
-
-  // memoized data
-
-  const rounds = React.useMemo(() => {
-    if (!tournament?.draw?.length) return [];
-
-    const grouped: Record<DrawMatch["round"], DrawMatch[]> = {} as Record<DrawMatch["round"], DrawMatch[]>;
-
-    tournament.draw.forEach((match) => {
-      if (!grouped[match.round]) grouped[match.round] = [];
-      grouped[match.round].push(match);
-    });
-
-    return ROUND_ORDER.filter((round) => grouped[round]?.length).map((round) => ({ title: round, matches: grouped[round] }));
-  }, [tournament?.draw]);
-
-  const drawByRound = React.useMemo(() => {
-    const grouped: Record<string, DrawMatch[]> = {};
-
-    tournament?.draw?.forEach((match) => {
-      if (!grouped[match.round]) grouped[match.round] = [];
-      grouped[match.round].push(match);
-    });
-
-    return grouped;
-  }, [tournament?.draw]);
 
   const allTournamentPlayers = React.useMemo(() => {
     if (!tournament?.teams?.length) return [];
@@ -233,16 +207,14 @@ function page() {
           ))}
         </div>
       </section>
-      {tournament?.startDate && new Date(tournament.startDate).getTime() > Date.now() ? (
+      {/* {tournament?.startDate && new Date(tournament.startDate).getTime() > Date.now() ? (
         <section className="w-[90%] mx-auto flex-1 h-full flex items-center justify-center">
           <NoTournamentData />
         </section>
       ) : (
-        <TournamentData tournament={tournament} tournamentMatches={tournamentMatches} sortedPlayers={sortedPlayers} />
-      )}
-
-      {/* content */}
-      {/* ...your commented-out content block goes here, unchanged... */}
+        <TournamentData sortedPlayers={sortedPlayers} />
+      )} */}
+      <TournamentData sortedPlayers={sortedPlayers} />
     </div>
   );
 }

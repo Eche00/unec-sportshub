@@ -5,7 +5,6 @@ import CreateProfileCta from "./home/CreateProfileCta";
 import Hero from "./home/Hero";
 import { auth } from "@/lib/firebase";
 import { useEffect, useState } from "react";
-import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import useTeamInfo from "@/utils/logics/useteaminfo";
 import Empty from "@/components/ui/Empty";
 import Link from "next/link";
@@ -13,6 +12,7 @@ import { useRouter } from "next/navigation";
 import NoTeam from "@/components/ui/NoTeam";
 import MatchCard from "@/components/match/MatchCard";
 import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
+import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
 
 export default function Page() {
   const user = auth.currentUser;
