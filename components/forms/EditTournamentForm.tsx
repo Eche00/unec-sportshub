@@ -5,11 +5,11 @@ import Input from "../ui/Input";
 import Button from "../ui/Button";
 import { Add, Settings } from "@mui/icons-material";
 import { motion } from "framer-motion";
-import useTournamentInfo, { DrawMatch, Team, Tournament } from "@/utils/logics/usetournamentinfo";
-import useMatchesInfo from "@/utils/logics/usematchesinfo";
 import MatchCard from "../match/MatchCard";
 import toast from "react-hot-toast";
 import AddPlayersForm from "./AddPlayersForm";
+import useTournamentInfo, { DrawMatch, Team, Tournament } from "@/utils/logics/tournaments/useTournamentInfo";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 
 interface Props {
   tournament: Tournament;
