@@ -45,11 +45,11 @@ export default function Page() {
             <Link href={`/tournaments/${encodeURIComponent(tournament.name.trim())}`} key={tournament.id} className=" p-4  bg-[#141414] rounded-[24px] border-b border-[#18191B] flex flex-col gap-[12px]">
               <section className=" w-full h-[80px] relative rounded-xl overflow-hidden">
                 {/* cover photo  */}
-                <img src="/tournament-cover.jpg" alt="" className="absolute inset-0 w-full h-full object-cover " />
+                <img src={tournament.coverImage || "/tournament-cover.jpg"} alt="" className="absolute inset-0 w-full h-full object-cover " />
 
                 {/* details  */}
                 <div className="absolute top-1/2 -translate-y-1/2 left-3 flex items-center gap-4">
-                  <img src="/tournament-cover.jpg" alt="" className=" w-[48px] h-[48px] rounded-xl object-cover " />
+                  <img src={tournament.logo || "/default-cover.png"} alt="" className=" w-[48px] h-[48px] rounded-xl object-cover border-1 border-[var(--primary)]" />
                   <p className="flex flex-col text-sm font-medium text-gray-200 block capitalize">
                     {tournament.name}
                     <span>{tournament.category}</span>
