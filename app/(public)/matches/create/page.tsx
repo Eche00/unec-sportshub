@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/matches/useMatchesInfo";
-import useTournamentInfo from "@/utils/logics/usetournamentinfo";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
@@ -10,6 +9,7 @@ import useTeamInfo from "@/utils/logics/useteaminfo";
 import SelectTeam from "@/components/ui/SelectTeam";
 import SelectTournament from "@/components/ui/SelectTournament";
 import SelectRound from "@/components/ui/SelectRound";
+import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
 
 function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const { tournaments } = useTournamentInfo();

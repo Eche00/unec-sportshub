@@ -2,7 +2,7 @@
 
 import Empty from "@/components/ui/Empty";
 import Loader from "@/components/ui/Loader";
-import useTournamentInfo from "@/utils/logics/usetournamentinfo";
+import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
