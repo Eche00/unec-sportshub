@@ -18,7 +18,7 @@ export default function AdminMatches() {
   const liveMatches = filteredMatches.filter((match) => match.status === "live");
   const finishedMatches = filteredMatches.filter((match) => match.status === "finished");
 
-  const filteredMatchess = useMemo(() => {
+  const myMatches = useMemo(() => {
     if (!userInfo?.uid) {
       return [];
     }
@@ -47,7 +47,7 @@ export default function AdminMatches() {
 
           {showMatches && (
             <div className="flex items-center gap-2 overflow-x-auto w-full">
-              {filteredMatchess.map((match) => (
+              {myMatches.map((match) => (
                 <div className=" shrink-0">
                   <MatchCard key={match.id} {...match} />
                 </div>
