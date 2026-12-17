@@ -12,7 +12,7 @@ const MatchCard: React.FC<MatchCardProps> = ({ id, teamA, teamB, teamALogo, team
 
   return (
     <>
-      <div className=" flex flex-col w-full">
+      <div className=" flex flex-col w-full shrink-0 min-w-[300px]">
         {/* match card */}
         <section onClick={() => handleClick(id)} className="cursor-pointer rounded-xl border border-[#18191B] bg-[#141414] pt-10 px-5 pb-[8px] mb-4 transition-all duration-300 relative flex flex-col gap-2">
           <span className={`absolute top-2 left-1/2 -translate-x-1/2 text-[12px] px-3 py-1 rounded-full ${statusStyles[status]} flex items-center gap-2`}>

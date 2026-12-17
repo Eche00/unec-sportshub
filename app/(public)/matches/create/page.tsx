@@ -10,8 +10,11 @@ import SelectTeam from "@/components/ui/SelectTeam";
 import SelectTournament from "@/components/ui/SelectTournament";
 import SelectRound from "@/components/ui/SelectRound";
 import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
+import { useRouter } from "next/navigation";
 
 function page({ onClose, tournamentId }: CreateMatchFormProps) {
+  const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
   const { tournaments } = useTournamentInfo();
   const { teams } = useTeamInfo();
 
@@ -33,6 +36,19 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
   }, [tournamentId, setUseTournament, setSelectedTournamentId]);
 
   const isTournamentLocked = Boolean(tournamentId);
+  const onConfirm = async () => {
+    if (submitting) return;
+
+    setSubmitting(true);
+    try {
+      await handleSubmit();
+      router.push("/matches");
+    } catch (error) {
+      console.error(error); // stay on the page so they can fix it
+    } finally {
+      setSubmitting(false);
+    }
+  };
   return (
     <section className="py-10 w-[90%] mx-auto flex flex-col gap-4">
       <div className="flex items-center justify-center">
@@ -182,10 +198,17 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
       )}
 
       {/* footer */}
-
-      <div className="fixed bottom-4 left-0 w-full gap-2" onClick={() => handleSubmit()}>
-        <Button type="button" variant="primary" className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
-          Confirm
+      {/* footer */}
+      <div className="fixed bottom-4 left-0 w-full gap-2">
+        <Button type="button" variant="primary" onClick={onConfirm} disabled={submitting} className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
+          {submitting ? (
+            <>
+              <div className="w-5 h-5 border-t-2 border-[var(--primary-foreground)] rounded-full animate-spin" />
+              Creating match...
+            </>
+          ) : (
+            "Create match"
+          )}
         </Button>
       </div>
 
