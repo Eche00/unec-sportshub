@@ -128,8 +128,8 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
             <label className="flex items-center justify-between gap-3 cursor-pointer">
               <span className="text-[#929292] text-[18px] sm:text-[20px]">Time</span>
               <span className="relative text-white text-[17px] sm:text-[20px] font-medium text-right">
-                {time ? new Date(`${time}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Select date"}
-                <input type="date" value={time} onChange={(e) => setTime(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                {time ? new Date(`1970-01-01T${time}:00`).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "Select time"}
+                <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
               </span>
             </label>
           </div>
