@@ -7,6 +7,7 @@ import NoMatches from "../ui/emptycomponents/NoMatches";
 import useTeamInfo from "@/utils/logics/useteaminfo";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
+import AdminFixtures from "../match/AdminFixtures";
 
 function AdminOverview() {
   const { userInfo } = useUserInfo();
@@ -234,13 +235,7 @@ function AdminOverview() {
           <p className="text-[var(--muted)] text-[14px] uppercase">MY MATCHES</p>
         </div>
         {myMatches.length > 0 ? (
-          <div className="flex items-center gap-2 overflow-x-auto w-full">
-            {myMatches.map((match) => (
-              <div className=" shrink-0">
-                <MatchCard key={match.id} {...match} />
-              </div>
-            ))}
-          </div>
+          <AdminFixtures myMatches={myMatches} />
         ) : (
           <div className="flex items-center justify-center">
             <NoMatches />
