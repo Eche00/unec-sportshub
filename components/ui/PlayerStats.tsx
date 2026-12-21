@@ -1,13 +1,22 @@
 "use client";
 
-import React from "react";
-import type { PlayerProfile } from "@/utils/logics/userinfo";
+import React, { useMemo } from "react";
+import { useUserInfo, type PlayerProfile } from "@/utils/logics/userinfo";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
+import useTeamInfo from "@/utils/logics/useteaminfo";
+import NoMatches from "./emptycomponents/NoMatches";
+import PlayerMatchCard from "../match/PlayerMatchCard";
+import MatchCard from "../match/MatchCard";
 
 interface PlayerStatsProps {
   player: PlayerProfile;
 }
 
 function PlayerStats({ player }: PlayerStatsProps) {
+  const { userInfo } = useUserInfo();
+  const { filteredMatches } = useMatchesInfo();
+  const { teams, isLoading: teamsLoading } = useTeamInfo();
+
   const calculateRating = () => {
     const appearances = player.statistics?.appearances ?? 0;
     const goals = player.statistics?.goalsScored ?? 0;
@@ -19,9 +28,24 @@ function PlayerStats({ player }: PlayerStatsProps) {
 
     return (appearances === 0 ? 0 : Math.min(appearanceScore + goalsScore + assistsScore, 9)).toFixed(1);
   };
+  const playerTeams = useMemo(() => teams.filter((team) => team.playerIds.includes(player.uid)), [teams, player.uid]);
+
+  const allPlayerMatches = useMemo(() => {
+    const normalize = (value?: string) => value?.trim().toLowerCase() ?? "";
+
+    const playerTeamNames = new Set(playerTeams.flatMap((team) => [normalize(team.name), normalize(team.shortName)]).filter(Boolean));
+
+    return filteredMatches.filter((match) => playerTeamNames.has(normalize(match.teamA)) || playerTeamNames.has(normalize(match.teamB)));
+  }, [playerTeams, filteredMatches]);
+
+  // live and upcoming
+  const playerMatches = allPlayerMatches.filter((match) => match.status === "live" || match.status === "upcoming");
+
+  // finished, newest first
+  const pastMatches = allPlayerMatches.filter((match) => match.status === "finished").sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
-    <main className="font-medium">
+    <main className="font-medium mb-10">
       <div className="pt-6" key={player.uid}>
         {/* stats */}
         <section className="flex items-center justify-center gap-[8px] py-[12px]">
@@ -50,18 +74,31 @@ function PlayerStats({ player }: PlayerStatsProps) {
             <span className="text-[18px] text-white">{player.position || "N/A"}</span>
           </div>
 
-          <div className="flex items-center gap-[12px]">
-            <span>
-              <svg width="31" height="32" viewBox="0 0 31 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path
-                  d="M15.1162 0.00183284C14.8287 0.00890257 14.3455 0.0347778 14.0777 0.0574009C13.8014 0.080731 13.3342 0.130502 13.2845 0.141813L13.2525 0.149025V1.34452L13.0427 1.37647C12.5758 1.44759 11.806 1.615 11.3035 1.7547C10.9309 1.85834 10.2962 2.06506 10.048 2.16361C10.0246 2.17295 10.0232 2.13774 10.0232 1.5419V0.910152L9.99114 0.919767C9.89383 0.949035 9.31084 1.17145 9.08109 1.26731C8.55955 1.4845 8.02066 1.74028 7.52999 2.00356L7.32015 2.11611V4.09606C7.32015 5.78558 7.32314 6.07487 7.34007 6.06851C7.35102 6.06427 7.43581 6.00417 7.52857 5.93503C8.76227 5.01356 10.2717 4.26926 11.7915 3.83292C13.8549 3.24033 16.0928 3.15635 18.215 3.5917C20.0796 3.97417 21.9055 4.78606 23.4265 5.90887C23.5488 5.99923 23.653 6.07318 23.6577 6.07318C23.6623 6.07318 23.6662 5.18281 23.6662 4.09464V2.11611L23.4919 2.02052C22.8085 1.64554 21.9045 1.24229 21.1304 0.967134L20.9774 0.912697V1.54162C20.9774 1.88761 20.9746 2.17054 20.9712 2.17054C20.9677 2.17054 20.8605 2.13307 20.7329 2.0874C19.8414 1.76771 18.7914 1.50175 17.901 1.36997L17.7338 1.34522V0.149025L17.7018 0.141955C17.5749 0.113676 16.796 0.0434028 16.3752 0.0221937C16.0648 0.00649886 15.3777 -0.00452992 15.1162 0.00183284ZM25.3028 6.12606L25.3034 7.57889L25.4322 7.72028C26.6349 9.0402 27.5894 10.6667 28.1664 12.3792C28.9025 14.5645 29.0511 16.9355 28.5943 19.2082C28.1749 21.2946 27.243 23.2693 25.8957 24.9255C25.4762 25.4413 24.8504 26.0949 24.3776 26.5112C22.8169 27.8856 21.012 28.8602 19.0214 29.4034C17.5011 29.8183 15.845 29.9605 14.2485 29.813C10.8222 29.4967 7.66571 27.8827 5.40131 25.2895C3.56412 23.1856 2.44607 20.5797 2.19185 17.8091C2.12257 17.0539 2.12271 16.1432 2.19213 15.3771C2.41335 12.9377 3.32014 10.5964 4.80451 8.63185C5.02488 8.3403 5.31751 7.98568 5.53717 7.74389L5.67004 7.59769V6.1426C5.67004 5.34231 5.66606 4.68751 5.66108 4.68751C5.6561 4.68751 5.59692 4.7336 5.52948 4.78988C4.92913 5.2907 4.27231 5.93631 3.74124 6.54727C1.64513 8.95876 0.346553 11.9975 0.0586124 15.1647C0.0102428 15.6964 0.00113811 15.9237 0.00113811 16.5928C0.00113811 17.2619 0.0102428 17.4892 0.0586124 18.0209C0.329624 21.0013 1.48978 23.8605 3.38074 26.2075C5.19446 28.4586 7.57751 30.1493 10.2952 31.1127C12.6216 31.9375 15.1468 32.193 17.6342 31.8551C20.4764 31.4689 23.2004 30.2726 25.4058 28.4419C25.7923 28.121 26.0275 27.9059 26.4483 27.4878C26.9873 26.9525 27.3656 26.527 27.7945 25.9743C29.5004 23.7754 30.5913 21.0927 30.8993 18.339C31.0289 17.1806 31.033 16.1765 30.9135 14.9809C30.785 13.6966 30.4492 12.3029 29.9702 11.0662C29.6476 10.2336 29.1813 9.29386 28.7236 8.55408C27.8675 7.16997 26.8104 5.94069 25.5584 4.87358C25.4294 4.76358 25.3189 4.67337 25.313 4.67337C25.3072 4.67337 25.3026 5.32704 25.3029 6.12606M14.3764 5.35376C12.6815 5.52584 11.1145 6.03938 9.6702 6.89609C8.24429 7.74206 6.98711 8.92765 6.05842 10.3021C4.59652 12.4665 3.94041 15.0414 4.18368 17.6602C4.3891 19.8717 5.27199 22.0115 6.68665 23.726C7.27349 24.4372 7.96105 25.0927 8.69285 25.6387C10.2956 26.8343 12.2147 27.5915 14.1984 27.8115C14.308 27.8236 14.4248 27.8364 14.4581 27.8403L14.5185 27.8471V25.7033L14.3585 25.6853C14.2704 25.6754 14.0882 25.649 13.9535 25.6265C11.08 25.1477 8.58644 23.3191 7.26424 20.7212C6.74825 19.7074 6.43456 18.6268 6.31606 17.455C6.2859 17.1567 6.27366 16.3415 6.29458 16.0269C6.37311 14.8461 6.64582 13.7779 7.13734 12.7254C8.18739 10.4768 10.153 8.72079 12.5123 7.92347C13.1417 7.71081 13.8548 7.55018 14.4226 7.49306L14.5187 7.48345V6.41054C14.5187 5.82036 14.5138 5.33849 14.508 5.33948C14.5022 5.34047 14.4428 5.34683 14.3764 5.35362M16.4534 16.5952V27.8427L16.6989 27.8174C17.0391 27.7822 17.387 27.7295 17.7552 27.6571C18.0521 27.5987 18.4843 27.497 18.5646 27.4667L18.6016 27.4527V17.6251H19.7255V15.5466H18.6016V7.96588L18.6336 7.9755C18.775 8.0182 19.3839 8.2778 19.6225 8.39728C19.6788 8.42542 19.7282 8.44846 19.7325 8.44846C19.7367 8.44846 19.7384 7.92276 19.7365 7.28012L19.7328 6.11178L19.5905 6.05635C19.1653 5.89064 18.5276 5.70032 18.0185 5.5872C17.5571 5.48483 16.9221 5.38359 16.5737 5.35687L16.4536 5.34768V16.5952M21.0912 16.5928V26.4204L21.1375 26.3968C21.2351 26.347 21.5492 26.1538 21.7741 26.005C22.8522 25.2917 23.776 24.4273 24.5652 23.3939C25.6197 22.0127 26.3454 20.3798 26.6605 18.6794C26.6974 18.4807 26.7816 17.9219 26.7818 17.8759C26.7818 17.8526 26.7283 17.8512 25.8573 17.8512H24.9329L24.9265 17.883C24.9229 17.9006 24.9032 18.0199 24.8827 18.1481C24.7356 19.0661 24.4371 19.9717 23.9928 20.8488C23.8049 21.2198 23.6635 21.4617 23.4192 21.8308L23.2324 22.1128L23.2289 19.3528C23.2269 17.8348 23.2269 15.3509 23.2289 13.8329L23.2324 11.0732L23.4061 11.3343C24.034 12.2784 24.4656 13.2471 24.7317 14.3093C24.7985 14.5757 24.8656 14.9062 24.9013 15.1435L24.9268 15.3132L25.8543 15.3168C26.4748 15.3193 26.7819 15.3157 26.7819 15.3061C26.7819 15.2691 26.7196 14.8491 26.6812 14.6274C26.3611 12.7807 25.5621 11.0217 24.3722 9.54427C23.923 8.98647 23.3332 8.38795 22.7759 7.92431C22.5094 7.70261 22.1061 7.40186 21.8171 7.20942C21.5951 7.06152 21.2366 6.83968 21.137 6.78849L21.0915 6.76516V16.5928M14.2617 9.48771C13.8714 9.55516 13.4185 9.67153 13.0874 9.78959C12.8801 9.86354 12.5836 9.98302 12.4802 10.0345L12.3978 10.0755L12.4019 15.3614L12.4061 20.6473L12.2709 20.5332C11.8286 20.1596 11.5538 19.8611 11.2707 19.447C10.7275 18.6526 10.4404 17.7934 10.3929 16.8196C10.3855 16.6676 10.3792 15.4092 10.3791 14.0229C10.379 12.619 10.3734 11.5026 10.3666 11.5026C10.3367 11.5026 9.93338 11.9563 9.73066 12.2176C9.02759 13.1245 8.53622 14.2434 8.34658 15.3697C8.26748 15.8393 8.25226 16.0389 8.25283 16.5999C8.25326 17.1444 8.26677 17.3286 8.33819 17.7664C8.63594 19.593 9.64345 21.2397 11.1543 22.3686C11.7672 22.8266 12.4541 23.185 13.1837 23.4277C13.5756 23.558 14.1391 23.6911 14.4556 23.728L14.5332 23.737V9.45222L14.4941 9.45335C14.4726 9.45392 14.3682 9.46947 14.262 9.48771M0 16.5928C0 16.8689 0.00184942 16.9818 0.0042679 16.8438C0.00654411 16.7058 0.00654411 16.4798 0.0042679 16.3418C0.00199168 16.2038 0 16.3166 0 16.5928Z"
-                  fill-rule="evenodd"
-                  clip-rule="evenodd"
-                  fill="#FF9D00"
-                />
-              </svg>
-            </span>
-            <span className="text-[18px] text-white">{player.preferredFoot || "N/A"}</span>
+          <div className="flex items-center">
+            {playerTeams.length > 0 ? (
+              <div tabIndex={0} className="group relative cursor-pointer outline-none">
+                {/* stacked logos */}
+                <div className="flex items-center -space-x-4">
+                  {playerTeams.map((team) => (
+                    <img key={team.id} src={team.logo || "/logo.png"} alt={team.name} className="relative h-8 w-8 shrink-0 rounded-full object-cover drop-shadow-md" />
+                  ))}
+                </div>
+
+                {/* team names */}
+                <div
+                  role="tooltip"
+                  className="pointer-events-none invisible absolute bottom-full left-1/2 z-20 mb-2 flex w-max max-w-[70vw] -translate-x-1/2 translate-y-1 flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-white/10 bg-[#141414] px-3 py-1.5 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus:visible group-focus:translate-y-0 group-focus:opacity-100">
+                  {playerTeams.map((team, index) => (
+                    <span key={team.id} className="flex items-center gap-2 whitespace-nowrap">
+                      {index > 0 && <span className="h-1 w-1 rounded-full bg-white/30" />}
+                      {team.name}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <span className="text-[18px] text-white">{teamsLoading ? "…" : "N/A"}</span>
+            )}
           </div>
 
           <div className="flex items-center gap-[12px]">
@@ -126,7 +163,33 @@ function PlayerStats({ player }: PlayerStatsProps) {
         </div> */}
 
         {/* <hr className="h-[1px] w-[90%] mx-auto bg-[#141414] border-none" /> */}
-        {/* <div>4</div> */}
+        <section className="flex flex-col gap-4 w-[90%] mx-auto mt-4">
+          <div className="flex items-center justify-between pb-1">
+            <p className="text-[var(--muted)] text-[14px] uppercase">Fixtures</p>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto w-full">
+            {playerMatches.map((match) => (
+              <div key={match.id} className="shrink-0">
+                <PlayerMatchCard {...match} />
+              </div>
+            ))}
+            {!teamsLoading && playerMatches.length === 0 && <NoMatches />}
+          </div>
+        </section>
+
+        {/* past matches */}
+        {!teamsLoading && pastMatches.length > 0 && (
+          <section className="flex flex-col gap-4 w-[90%] mx-auto mt-6">
+            <p className="text-[var(--muted)] text-[14px] uppercase">Past matches</p>
+
+            <div className="flex flex-col w-full">
+              {pastMatches.map((match) => (
+                <MatchCard key={match.id} {...match} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );
