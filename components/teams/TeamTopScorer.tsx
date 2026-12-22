@@ -44,7 +44,7 @@ function TeamTopScorer({ sortedPlayers, loading, onClose }: TeamTopScorerProps) 
       </div>
 
       {/* top scorers content */}
-      <section className="w-[90%] mx-auto pb-5">{!loading && (sortedPlayers.length > 0 ? <TopScorers sortedPlayers={sortedPlayers} /> : <NoTopScorers />)}</section>
+      <section className="w-[90%] mx-auto py-10">{!loading && (sortedPlayers.length > 0 ? <TopScorers sortedPlayers={sortedPlayers} /> : <NoTopScorers />)}</section>
 
       {!loading && otherScorers.length > 0 && (
         <section className="w-[95%] mx-auto flex flex-col gap-[4px] pb-8">

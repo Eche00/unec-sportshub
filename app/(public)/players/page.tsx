@@ -82,25 +82,45 @@ function page() {
               <p className="text-[12px] text-[var(--muted)] mt-1">Players will show up here once they complete their profiles.</p>
             </div>
           ) : (
-            otherPlayers.map((player) => (
-              <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="p-[12px] bg-[#141414] rounded-xl flex items-center justify-between">
-                <div className=" flex items-center  gap-[8px]">
-                  <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="w-[32px] h-[32px] object-cover rounded-full" />
-                  <p className="text-white text-[12px] flex flex-col">
-                    {player.fullName}
-                    <span className="text-[var(--muted)] text-[10px] ">{player.position}</span>
-                  </p>
+            otherPlayers.map((player) => {
+              const playerTeams = teams.filter((team) => team.playerIds?.includes(player.uid));
+
+              return (
+                <div onClick={() => router.push(`/profile/${player.userName}`)} key={player.uid} className="p-[12px] bg-[#141414] rounded-xl flex items-center justify-between">
+                  <div className=" flex items-center  gap-[8px]">
+                    <img src={player?.profileImage || (player?.gender === "male" ? "/male.png" : "/female.png")} alt="" className="w-[32px] h-[32px] object-cover rounded-full" />
+                    <p className="text-white text-[12px] flex flex-col">
+                      {player.fullName}
+                      <span className="text-[var(--muted)] text-[10px] ">{player.position}</span>
+                    </p>
+                  </div>
+
+                  {/* team logos, names show on hover or tap */}
+                  {playerTeams.length > 0 ? (
+                    <div tabIndex={0} onClick={(e) => e.stopPropagation()} className="group relative shrink-0 cursor-pointer outline-none">
+                      <div className="flex items-center -space-x-4">
+                        {playerTeams.map((team) => (
+                          <img key={team.id} src={team.logo || "/logo.png"} alt={team.name} className="relative h-8 w-8 shrink-0 rounded-full object-cover drop-shadow-md" />
+                        ))}
+                      </div>
+
+                      <div
+                        role="tooltip"
+                        className="pointer-events-none invisible absolute bottom-full right-0 z-20 mb-2 flex w-max max-w-[70vw] translate-y-1 flex-wrap items-center justify-end gap-x-2 gap-y-1 rounded-full border border-white/10 bg-[#141414] px-3 py-1.5 text-xs text-white opacity-0 shadow-lg transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus:visible group-focus:translate-y-0 group-focus:opacity-100">
+                        {playerTeams.map((team, index) => (
+                          <span key={team.id} className="flex items-center gap-2 whitespace-nowrap">
+                            {index > 0 && <span className="h-1 w-1 rounded-full bg-white/30" />}
+                            {team.name}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <span className="text-[12px] text-[var(--muted)]">N/A</span>
+                  )}
                 </div>
-                <div className="relative w-[38px] h-[40px] flex items-center justify-center shrink-0">
-                  <svg viewBox="0 0 48 52" fill="none" className="w-full h-full">
-                    <path d="M15 4L5 9L1.5 20L10 24L13 18V49H35V18L38 24L46.5 20L43 9L33 4C31 8 28 10 24 10C20 10 17 8 15 4Z" fill="#EA580C" stroke="#FB923C" strokeWidth="1.5" strokeLinejoin="round" />
-                    <path d="M15 4C17 8 20 10 24 10C28 10 31 8 33 4" stroke="#FDBA74" strokeWidth="2" />
-                    <path d="M13 18V49M35 18V49" stroke="var(--primary)" strokeWidth="1" opacity=".5" />
-                  </svg>
-                  <span className="absolute text-white text-[13px] font-black italic drop-shadow-md">{player.shirtNumber}</span>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       </section>
