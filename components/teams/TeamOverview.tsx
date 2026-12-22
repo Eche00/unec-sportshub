@@ -7,6 +7,7 @@ import TeamFixture from "./TeamFixture";
 import TopScorers from "../ui/TopScorers";
 import NoTopScorers from "../ui/NoTopScorers";
 import { TournamentPlayer } from "../ui/TournamentData";
+import TeamTopScorer from "./TeamTopScorer";
 
 interface TeamOverviewProps {
   team: Team;
@@ -18,6 +19,7 @@ function TeamOverview({ team }: TeamOverviewProps) {
 
   const [sortedPlayers, setSortedPlayers] = useState<TournamentPlayer[]>([]);
   const [playersLoading, setPlayersLoading] = useState(true);
+  const [topScorers, setTopScorers] = useState(true);
 
   const normalize = (value?: string) => value?.trim().toLowerCase() ?? "";
 
@@ -145,7 +147,7 @@ function TeamOverview({ team }: TeamOverviewProps) {
       <section>
         <div className="flex items-center justify-between pb-1">
           <p className="text-[var(--muted)] text-[14px] uppercase">Top Scorers</p>
-          <span className=" text-[var(--muted)] text-[12px] flex items-center gap-2">
+          <span className=" text-[var(--muted)] text-[12px] flex items-center gap-2" onClick={() => setTopScorers(true)}>
             See all
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M10.7915 7H2.9165" stroke-linecap="round" stroke-linejoin="round" stroke="#B5B5B5" />
@@ -156,6 +158,7 @@ function TeamOverview({ team }: TeamOverviewProps) {
 
         {!playersLoading && (sortedPlayers.length > 0 ? <TopScorers sortedPlayers={sortedPlayers} /> : <NoTopScorers />)}
       </section>
+      {topScorers && <TeamTopScorer sortedPlayers={sortedPlayers} loading={playersLoading} onClose={() => setTopScorers(false)} />}
     </div>
   );
 }
