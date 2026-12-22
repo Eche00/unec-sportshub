@@ -1,5 +1,6 @@
 "use client";
 
+import TeamOverview from "@/components/teams/TeamOverview";
 import Loader from "@/components/ui/Loader";
 import NoData from "@/components/ui/NoData";
 import NoTeam from "@/components/ui/NoTeam";
@@ -28,7 +29,7 @@ function page() {
   return (
     <div className="min-h-screen flex flex-col font-medium">
       {/*  cover section  */}
-      <section className="relative w-full h-[222px]">
+      <section className="sticky top-0 w-full h-[222px] z-10">
         <img src={team?.coverImage || "/default-cover.png"} alt="" className="absolute inset-0 w-full h-[222px] object-cover" />
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent backdrop-blur-xs to-[var(--background)] [mask-image:linear-gradient(to_bottom,transparent,var(--background)_40%)]" />
 
@@ -80,7 +81,7 @@ function page() {
         </section>
       </section>
       {/* nav  */}
-      <section className="flex items-center justify-center gap-[16px] text-[14px] ">
+      <section className="flex items-center justify-center gap-[16px] text-[14px] sticky top-[222px] z-10 bg-[var(--background)]">
         {teamTabs.map((tab) => (
           <button key={tab.label} onClick={() => setTabs(tab.value)} className={`relative px-[8px] py-[12px] ${tabs === tab.value ? "text-white" : "text-[var(--muted)]"}`}>
             {tab.label}
@@ -88,7 +89,7 @@ function page() {
           </button>
         ))}
       </section>
-      <section className="w-[90%] mx-auto flex-1 h-full flex items-center justify-center">
+      <section className="w-[90%] mx-auto flex-1 h-full pt-5 z-0">
         {isLoading ? (
           <Loader />
         ) : error ? (
@@ -97,24 +98,7 @@ function page() {
           <NoTeam />
         ) : (
           <>
-            {tabs === "overview" && (
-              <div className="w-full">
-                <h2 className="text-lg font-semibold mb-4">Team Overview</h2>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="bg-[#141414] rounded-xl p-4">
-                    <p className="text-sm text-[var(--muted)]">Players</p>
-                    <p className="text-xl font-semibold">{team.playerIds?.length || 0}</p>
-                  </div>
-                  <div className="bg-[#141414] rounded-xl p-4">
-                    <p className="text-sm text-[var(--muted)]">Short Name</p>
-                    <p className="text-xl font-semibold">{team.shortName}</p>
-                  </div>
-                </div>
-                <p className="text-sm text-[var(--muted)] mt-4">School: {team.school}</p>
-                <p className="text-sm text-[var(--muted)] mt-2">Category: {team.gender}</p>
-              </div>
-            )}
-
+            {tabs === "overview" && <TeamOverview team={team} />}
             {tabs === "matches" && <NoData />}
             {tabs === "tables" && <NoData />}
             {tabs === "squad" && <NoData />}
