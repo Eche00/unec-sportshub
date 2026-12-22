@@ -39,7 +39,7 @@ function AdminTeams() {
             <div className="flex items-center gap-[8px] overflow-x-auto w-full px-[20px]">
               {showTeam &&
                 myTeams.map((team) => (
-                  <div onClick={() => router.push(`/teams/${encodeURIComponent(team.id)}`)} className="relative w-[145px] shrink-0 border border-[#18191B] overflow-hidden rounded-xl">
+                  <div onClick={() => router.push(`/teams/${encodeURIComponent(team.name)}`)} className="relative w-[145px] shrink-0 border border-[#18191B] overflow-hidden rounded-xl">
                     <img src={team.logo || "/logo.png"} alt="" className="h-[204px] w-full object-cover " />
                     <div className=" absolute bottom-0 left-0 p-2 w-full flex flex-col gap-[4px]">
                       <p className="text-white text-[12px] z-20">{team.name}</p>
@@ -74,7 +74,7 @@ function AdminTeams() {
             </div>
           ) : (
             teams.map((team) => (
-              <div onClick={() => router.push(`/teams/${encodeURIComponent(team.id)}`)} key={team.id} className="p-[12px] border-b border-[#18191B] flex items-center gap-[16px] cursor-pointer">
+              <div onClick={() => router.push(`/teams/${encodeURIComponent(team.name)}`)} key={team.id} className="p-[12px] border-b border-[#18191B] flex items-center gap-[16px] cursor-pointer">
                 <img src={team.logo || "/logo.png"} alt="" className="w-[24px] h-[24px] object-cover rounded-full" />
                 <p className="text-white text-[14px] flex flex-col gap-[2px]">
                   {team.name}

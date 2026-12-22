@@ -1,9 +1,12 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
-import { type Team } from "@/utils/logics/useteaminfo";
+import useTeamInfo, { type Team } from "@/utils/logics/useteaminfo";
 import TeamFixture from "./TeamFixture";
+import TopScorers from "../ui/TopScorers";
+import NoTopScorers from "../ui/NoTopScorers";
+import { TournamentPlayer } from "../ui/TournamentData";
 
 interface TeamOverviewProps {
   team: Team;
@@ -11,6 +14,10 @@ interface TeamOverviewProps {
 
 function TeamOverview({ team }: TeamOverviewProps) {
   const { filteredMatches } = useMatchesInfo();
+  const { getTeamPlayers } = useTeamInfo();
+
+  const [sortedPlayers, setSortedPlayers] = useState<TournamentPlayer[]>([]);
+  const [playersLoading, setPlayersLoading] = useState(true);
 
   const normalize = (value?: string) => value?.trim().toLowerCase() ?? "";
 
@@ -49,6 +56,45 @@ function TeamOverview({ team }: TeamOverviewProps) {
     return stats;
   }, [allTeamMatches, team.name, team.shortName]);
 
+  // team players who have scored, highest first
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadPlayers = async () => {
+      setPlayersLoading(true);
+
+      try {
+        const players = await getTeamPlayers(team.id);
+
+        const scorers: TournamentPlayer[] = players
+          .map((p: any) => ({
+            id: p.id,
+            playerName: p.displayName || p.userName || p.username || p.fullName || p.name || "Unknown",
+            teamName: team.name,
+            goals: Number(p.statistics?.goalsScored) || 0,
+            assists: Number(p.statistics?.assists) || 0,
+            yellowCards: Number(p.statistics?.yellowCards) || 0,
+            redCards: Number(p.statistics?.redCards) || 0,
+          }))
+          .filter((p) => p.goals > 0)
+          .sort((a, b) => b.goals - a.goals);
+
+        if (!cancelled) setSortedPlayers(scorers);
+      } catch (err) {
+        console.error("Error loading team players:", err);
+        if (!cancelled) setSortedPlayers([]);
+      } finally {
+        if (!cancelled) setPlayersLoading(false);
+      }
+    };
+
+    loadPlayers();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [team.id, team.name, team.playerIds, getTeamPlayers]);
+
   const played = teamStats.wins + teamStats.draws + teamStats.losses;
   const winRate = played === 0 ? 0 : Math.round((teamStats.wins / played) * 100);
 
@@ -62,9 +108,12 @@ function TeamOverview({ team }: TeamOverviewProps) {
   ];
 
   return (
-    <div className="mb-10">
+    <div className="mb-10 space-y-4">
+      {/* upcoming fixtures  */}
       <TeamFixture myMatches={teamMatches} />
-      <section className="flex flex-col gap-4 mt-4">
+
+      {/* team stats  */}
+      <section className="flex flex-col gap-4">
         <div className="flex items-center justify-between pb-1">
           <p className="text-[var(--muted)] text-[14px] uppercase">Team stats</p>
           <span>
@@ -90,6 +139,22 @@ function TeamOverview({ team }: TeamOverviewProps) {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* top scorers  */}
+      <section>
+        <div className="flex items-center justify-between pb-1">
+          <p className="text-[var(--muted)] text-[14px] uppercase">Top Scorers</p>
+          <span className=" text-[var(--muted)] text-[12px] flex items-center gap-2">
+            See all
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10.7915 7H2.9165" stroke-linecap="round" stroke-linejoin="round" stroke="#B5B5B5" />
+              <path d="M7.5835 10.5C7.5835 10.5 11.0835 7.92231 11.0835 7C11.0835 6.07763 7.5835 3.5 7.5835 3.5" stroke-linecap="round" stroke-linejoin="round" stroke="#B5B5B5" />
+            </svg>
+          </span>
+        </div>
+
+        {!playersLoading && (sortedPlayers.length > 0 ? <TopScorers sortedPlayers={sortedPlayers} /> : <NoTopScorers />)}
       </section>
     </div>
   );

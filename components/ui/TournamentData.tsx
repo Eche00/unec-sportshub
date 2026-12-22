@@ -2,6 +2,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import MatchCard from "../match/MatchCard";
 import TopScorers from "./TopScorers";
+import NoTopScorers from "./NoTopScorers";
 
 export interface TournamentPlayer {
   id: string;
@@ -19,7 +20,7 @@ interface tournamentProps {
 
 function TournamentData({ sortedPlayers }: tournamentProps) {
   const router = useRouter();
-
+  const hasScorers = sortedPlayers.some((player) => Number(player.goals) > 0);
   return (
     <div>
       {/* fixtures  */}
@@ -49,7 +50,7 @@ function TournamentData({ sortedPlayers }: tournamentProps) {
           </span>
         </div>
 
-        <TopScorers sortedPlayers={sortedPlayers} />
+        {hasScorers ? <TopScorers sortedPlayers={sortedPlayers} /> : <NoTopScorers />}
       </section>
     </div>
   );

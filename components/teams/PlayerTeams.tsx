@@ -41,7 +41,7 @@ function PlayerTeams() {
             </div>
           ) : (
             teams.map((team) => (
-              <div onClick={() => router.push(`/teams/${encodeURIComponent(team.id)}`)} key={team.id} className="p-[12px] border-b border-[#18191B] flex items-center gap-[16px] cursor-pointer">
+              <div onClick={() => router.push(`/teams/${encodeURIComponent(team.name)}`)} key={team.id} className="p-[12px] border-b border-[#18191B] flex items-center gap-[16px] cursor-pointer">
                 <img src={team.logo || "/logo.png"} alt="" className="w-[24px] h-[24px] object-cover rounded-full" />
                 <p className="text-white text-[14px] flex flex-col gap-[2px]">
                   {team.name}

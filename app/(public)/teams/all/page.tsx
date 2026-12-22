@@ -53,7 +53,7 @@ function page() {
           </div>
         ) : (
           filteredTeams.map((team) => (
-            <div onClick={() => router.push(`/teams/${encodeURIComponent(team.id)}`)} key={team.id} className="p-[12px] bg-[#141414] border border-[#18191B] rounded-xl flex items-start justify-between gap-[12px] cursor-pointer">
+            <div onClick={() => router.push(`/teams/${encodeURIComponent(team.name)}`)} key={team.id} className="p-[12px] bg-[#141414] border border-[#18191B] rounded-xl flex items-start justify-between gap-[12px] cursor-pointer">
               <div className=" flex flex-1 items-center  gap-[8px]">
                 <img src={team.logo || "/logo.png"} alt="" className="w-[64px] h-[64px] object-cover rounded-full" />
                 <div className=" flex flex-1 flex-col gap-[8px]">
