@@ -1,5 +1,6 @@
 "use client";
 
+import Squad from "@/components/teams/Squad";
 import TeamMatches from "@/components/teams/TeamMatches";
 import TeamOverview from "@/components/teams/TeamOverview";
 import Loader from "@/components/ui/Loader";
@@ -101,12 +102,11 @@ function page() {
           <>
             {tabs === "overview" && <TeamOverview team={team} />}
             {tabs === "matches" && <TeamMatches team={team} />}
-            {/* {tabs === "tables" && <NoData />} */}
-            {/* {tabs === "squad" && <NoData />} */}
+            {tabs === "tables" && <NoData />}
+            {tabs === "squad" && <Squad team={team} />}
           </>
         )}
       </section>
-      {/* <TeamMatches team={team}  /> */}
     </div>
   );
 }
