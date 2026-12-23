@@ -78,7 +78,6 @@ function AdminOverview() {
           <p className="text-[20px] text-white">{myTeams.length || 0}</p>
           <span className="text-[12px] text-[var(--muted)]">Teams</span>
         </div>
-
         {/* team players */}
         <div className="w-full min-h-[122px] h-full bg-[#141414] border border-[#18191B] rounded-lg flex flex-col gap-[12px] p-[12px]">
           <span>

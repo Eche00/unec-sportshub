@@ -19,7 +19,7 @@ function TeamOverview({ team }: TeamOverviewProps) {
 
   const [sortedPlayers, setSortedPlayers] = useState<TournamentPlayer[]>([]);
   const [playersLoading, setPlayersLoading] = useState(true);
-  const [topScorers, setTopScorers] = useState(true);
+  const [topScorers, setTopScorers] = useState(false);
 
   const normalize = (value?: string) => value?.trim().toLowerCase() ?? "";
 
