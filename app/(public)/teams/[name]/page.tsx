@@ -1,18 +1,19 @@
 "use client";
 
+import AdminFormation from "@/components/formation/AdminFormation";
+import DisplayFormation from "@/components/formation/DisplayFormation";
 import Squad from "@/components/teams/Squad";
 import TeamMatches from "@/components/teams/TeamMatches";
 import TeamOverview from "@/components/teams/TeamOverview";
 import Loader from "@/components/ui/Loader";
 import NoData from "@/components/ui/NoData";
 import NoTeam from "@/components/ui/NoTeam";
-import PlayerStats from "@/components/ui/PlayerStats";
 import useTeamInfo from "@/utils/logics/useteaminfo";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 
-type TeamTab = "overview" | "matches" | "tables" | "squad";
+type TeamTab = "overview" | "matches" | "tables" | "formations" | "squad";
 
 function page() {
   const router = useRouter();
@@ -25,11 +26,12 @@ function page() {
   const teamTabs: { label: string; value: TeamTab }[] = [
     { label: "Overview", value: "overview" },
     { label: "Matches", value: "matches" },
+    { label: "Formations", value: "formations" },
     { label: "Tables", value: "tables" },
     { label: "Squad", value: "squad" },
   ];
   return (
-    <div className="min-h-screen flex flex-col font-medium">
+    <div className="min-h-screen flex flex-col font-medium overflow-clip">
       {/*  cover section  */}
       <section className="sticky top-0 w-full h-[222px] z-10">
         <img src={team?.coverImage || "/default-cover.png"} alt="" className="absolute inset-0 w-full h-[222px] object-cover" />
@@ -83,13 +85,15 @@ function page() {
         </section>
       </section>
       {/* nav  */}
-      <section className="flex items-center justify-center gap-[16px] text-[14px] sticky top-[222px] z-10 bg-[var(--background)]">
-        {teamTabs.map((tab) => (
-          <button key={tab.label} onClick={() => setTabs(tab.value)} className={`relative px-[8px] py-[12px] ${tabs === tab.value ? "text-white" : "text-[var(--muted)]"}`}>
-            {tab.label}
-            {tabs === tab.value && <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80%] h-[2px] bg-[var(--primary)] rounded-full" />}
-          </button>
-        ))}
+      <section className="sticky top-[222px] z-10 bg-[var(--background)] border-b border-[#18191B]">
+        <div className="flex items-center gap-2 overflow-x-auto px-5 text-[14px] [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden snap-x snap-mandatory scroll-px-5 overscroll-x-contain">
+          {teamTabs.map((tab) => (
+            <button key={tab.label} onClick={() => setTabs(tab.value)} className={`relative shrink-0 snap-start whitespace-nowrap px-2 py-3 transition-colors ${tabs === tab.value ? "text-white" : "text-[var(--muted)]"}`}>
+              {tab.label}
+              {tabs === tab.value && <span className="absolute bottom-0 left-1/2 h-0.5 w-[80%] -translate-x-1/2 rounded-full bg-[var(--primary)]" />}
+            </button>
+          ))}
+        </div>
       </section>
       <section className="w-[90%] mx-auto flex-1 h-full pt-5 z-0">
         {isLoading ? (
@@ -102,6 +106,8 @@ function page() {
           <>
             {tabs === "overview" && <TeamOverview team={team} />}
             {tabs === "matches" && <TeamMatches team={team} />}
+            {/* {tabs === "formations" && <AdminFormation team={team} />} */}
+            {tabs === "formations" && <DisplayFormation team={team} />}
             {tabs === "tables" && <NoData />}
             {tabs === "squad" && <Squad team={team} />}
           </>
