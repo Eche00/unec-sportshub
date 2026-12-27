@@ -1,117 +1,97 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import { motion } from "framer-motion";
+import { Close } from "@mui/icons-material";
 import NoTeam from "@/components/ui/NoTeam";
+import useTeamInfo from "@/utils/logics/useteaminfo";
+import { useTeamPlayers } from "@/components/tournaments/AddTeamForm";
 
 type Team = { id: string; name: string; shortName?: string; school?: string; logo?: string; playerIds?: string[]; createdByName?: string };
 
 type SelectTeamProps = { teams: Team[]; onClose: () => void; onSelect: (team: Team) => void; excludeTeam?: string };
 
+// same circle icon as the add-team sheet
+const circleIcon = (group: boolean) => (
+  <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <circle cx="20" cy="20" r="20" fill="var(--primary)" fillOpacity="0.1" />
+    <g stroke="var(--primary)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M26.5 28.5C26.2668 25.5685 23.8422 23.2477 20.8085 23.0521L20 23C19.7112 23.0076 19.4421 23.0178 19.1882 23.0298C16.1812 23.1723 13.7309 25.5974 13.5 28.5" />
+      <path d="M23.25 17.25C23.25 19.0449 21.7949 20.5 20 20.5C18.2051 20.5 16.75 19.0449 16.75 17.25C16.75 15.4551 18.2051 14 20 14C21.7949 14 23.25 15.4551 23.25 17.25Z" />
+      {group && (
+        <path d="M13.5031 16.5C13.1797 15.9948 12.9922 15.3943 12.9922 14.75C12.9922 12.9551 14.4473 11.5 16.2422 11.5C16.6881 11.5 17.1131 11.5898 17.5 11.7524M26.4969 16.5C26.8203 15.9948 27.0078 15.3943 27.0078 14.75C27.0078 12.9551 25.5527 11.5 23.7578 11.5C23.3119 11.5 22.8869 11.5898 22.5 11.7524M30.0012 25.9996C29.8213 23.7374 28 21.5 26 21M10 25.9996C10.18 23.7374 12.0012 21.5 14.0012 21" />
+      )}
+    </g>
+  </svg>
+);
+
 function SelectTeam({ teams, onClose, onSelect, excludeTeam }: SelectTeamProps) {
   const [search, setSearch] = useState("");
+  const { teams: allTeams } = useTeamInfo();
+  const { playerCount } = useTeamPlayers(teams.map((t) => t.id));
 
-  const filteredTeams = useMemo(
-    () =>
-      teams
-        .filter((team) => team.name.toLowerCase().includes(search.toLowerCase()) || (team.shortName || "").toLowerCase().includes(search.toLowerCase()) || (team.school || "").toLowerCase().includes(search.toLowerCase()))
-        .filter((team) => team.name !== excludeTeam),
-    [teams, search, excludeTeam],
-  );
+  // tournament teams only keep a few fields, so fill in the rest from the team documents
+  const withDetails = teams.map((team) => ({ team, info: { ...team, ...(allTeams as Team[]).find((t) => t.id === team.id) } }));
+
+  const text = search.trim().toLowerCase();
+  const filteredTeams = withDetails.filter(({ info }) => info.name !== excludeTeam && [info.name, info.shortName, info.school].some((value) => (value ?? "").toLowerCase().includes(text)));
 
   return (
-    <div className="fixed top-20 left-0 w-full min-h-screen z-[100] bg-[var(--background)]" onClick={onClose}>
-      <section onClick={(e) => e.stopPropagation()}>
-        <section className="w-[90%] mx-auto pb-5">
-          {/* search */}
-          <section className="sticky top-0 bg-[var(--background)] flex items-center gap-4 py-3 z-20">
-            <span onClick={onClose} className="cursor-pointer rotate-180">
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M10.7915 7H2.9165" strokeLinecap="round" strokeLinejoin="round" stroke="#B5B5B5" />
-                <path d="M7.5835 10.5C7.5835 10.5 11.0835 7.92231 11.0835 7C11.0835 6.07763 7.5835 3.5 7.5835 3.5" strokeLinecap="round" strokeLinejoin="round" stroke="#B5B5B5" />
-              </svg>
-            </span>
+    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/70" onClick={onClose}>
+      <motion.section initial={{ y: "100%" }} animate={{ y: 0 }} transition={{ duration: 0.3 }} onClick={(e) => e.stopPropagation()} className="flex h-[90dvh] w-full max-w-xl flex-col rounded-t-[24px] bg-[#0B0B0B] px-5 pt-2">
+        <span className="mx-auto h-[5px] w-16 shrink-0 rounded-full bg-[#8C8C8C]" />
 
-            <div className="bg-[#141414] flex flex-1 items-center gap-2 px-[16px] h-[42px] rounded-[24px]">
-              <span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M11.3333 11.3333L13.9999 14" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="#8C8C8C" />
-                  <path
-                    d="M12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333Z"
-                    strokeWidth="1.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    stroke="#8C8C8C"
-                  />
-                </svg>
-              </span>
+        <div className="flex items-center justify-between py-4">
+          <h2 className="text-[14px] text-white">Teams ({filteredTeams.length})</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="text-white">
+            <Close />
+          </button>
+        </div>
 
-              <input value={search} onChange={(e) => setSearch(e.target.value)} type="text" placeholder="Search for a team ...." className="bg-transparent text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none w-full" />
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          type="text"
+          placeholder="Search teams"
+          aria-label="Search teams"
+          className="h-[40px] w-full shrink-0 rounded-[20px] border border-[#FFFFFF1A] bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-[var(--muted)] focus:border-[var(--primary)]"
+        />
+
+        <div className="mt-4 flex min-h-0 flex-1 flex-col gap-[6px] overflow-y-auto pb-[calc(16px+env(safe-area-inset-bottom))]">
+          {filteredTeams.length === 0 ? (
+            <div className="grid min-h-[250px] place-items-center">
+              <NoTeam />
             </div>
-          </section>
+          ) : (
+            filteredTeams.map(({ team, info }) => (
+              <button key={team.id} type="button" onClick={() => onSelect(team)} className="flex w-full shrink-0 items-center gap-3 rounded-2xl border border-[#FFFFFF0D] bg-[#101010] p-3 text-left transition-colors hover:border-[var(--primary)]">
+                <img src={info.logo || "/logo.png"} alt="" className="h-16 w-16 shrink-0 object-contain rounded-xl" />
 
-          {/* teams */}
-          <div className="flex flex-col gap-[8px] w-full">
-            {filteredTeams.length === 0 ? (
-              <div className="grid min-h-[250px] place-items-center">
-                <NoTeam />
-              </div>
-            ) : (
-              filteredTeams.map((team) => (
-                <div onClick={() => onSelect(team)} key={team.id} className="p-[12px] bg-[#141414] border border-[#18191B] rounded-xl flex items-start justify-between gap-[12px] cursor-pointer hover:border-[#FFFFFF40] transition-colors">
-                  <div className="flex flex-1 items-center gap-[8px]">
-                    <img src={team.logo || "/logo.png"} alt="" className="w-[64px] h-[64px] object-cover rounded-full" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-start gap-2">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] uppercase text-white">{info.name}</span>
+                      <span className="block text-[12px] uppercase text-[var(--muted)]">{info.shortName}</span>
+                    </span>
+                    <span className="h-[22px] w-[22px] shrink-0 rounded-full border border-[#FFFFFF26]" />
+                  </span>
 
-                    <div className="flex flex-1 flex-col gap-[8px]">
-                      <p className="text-white text-[14px] flex flex-col">
-                        {team.name}
-                        <span className="text-[var(--muted)] text-[12px]">{team.shortName}</span>
-                      </p>
-
-                      <hr className="w-full h-[1px] border-none bg-[#FFFFFF1A]" />
-
-                      <div className="flex items-center gap-[24px]">
-                        <p className="text-[12px] text-[var(--muted)] flex items-center gap-1">
-                          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path
-                              d="M10.7913 11.9583C10.6553 10.2483 9.24095 8.89449 7.47129 8.78039L6.99967 8.75C6.8312 8.75443 6.67423 8.76038 6.52612 8.76738C4.77206 8.85051 3.34269 10.2652 3.20801 11.9583"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              stroke="#8C8C8C"
-                            />
-                            <path
-                              d="M8.89566 5.39583C8.89566 6.44286 8.04685 7.29167 6.99983 7.29167C5.9528 7.29167 5.104 6.44286 5.104 5.39583C5.104 4.34879 5.9528 3.5 6.99983 3.5C8.04685 3.5 8.89566 4.34879 8.89566 5.39583Z"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              stroke="#8C8C8C"
-                            />
-                            <path
-                              d="M3.20965 4.95866C3.021 4.66399 2.91162 4.31368 2.91162 3.93783C2.91162 2.89078 3.76041 2.04199 4.80745 2.04199C5.06759 2.04199 5.31549 2.09439 5.54118 2.1892"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              stroke="#8C8C8C"
-                            />
-                            <path
-                              d="M10.7895 4.95866C10.9782 4.66399 11.0876 4.31368 11.0876 3.93783C11.0876 2.89078 10.2387 2.04199 9.19172 2.04199C8.93162 2.04199 8.6837 2.09439 8.45801 2.1892"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              stroke="#8C8C8C"
-                            />
-                            <path d="M12.8335 10.4994C12.7286 9.17982 11.6662 7.87467 10.4995 7.58301" strokeLinecap="round" strokeLinejoin="round" stroke="#8C8C8C" />
-                            <path d="M1.16602 10.4994C1.27099 9.17982 2.33339 7.87467 3.50006 7.58301" strokeLinecap="round" strokeLinejoin="round" stroke="#8C8C8C" />
-                          </svg>
-                          {team.playerIds?.length || 0}
-                        </p>
-
-                        <p className="text-[12px] text-[var(--muted)] flex items-center gap-1">{team.createdByName || "Unknown"}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-        </section>
-      </section>
+                  <span className="mt-2 flex items-center gap-6 border-t border-[#FFFFFF1A] pt-2 text-[12px] text-[var(--muted)]">
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {circleIcon(true)}
+                      {playerCount(team.id)} Players
+                    </span>
+                    <span className="flex min-w-0 items-center gap-1.5">
+                      {circleIcon(false)}
+                      <span className="truncate">{info.createdByName || "Unknown"}</span>
+                    </span>
+                  </span>
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      </motion.section>
     </div>
   );
 }

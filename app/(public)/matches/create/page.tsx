@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import useMatchesInfo, { CreateMatchFormProps, MatchRound } from "@/utils/logics/matches/useMatchesInfo";
+import React, { Suspense, useEffect, useState } from "react";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import Link from "next/link";
@@ -10,12 +10,15 @@ import SelectTeam from "@/components/ui/SelectTeam";
 import SelectTournament from "@/components/ui/SelectTournament";
 import SelectRound from "@/components/ui/SelectRound";
 import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 
-function page({ onClose, tournamentId }: CreateMatchFormProps) {
+function CreateMatch() {
   const router = useRouter();
+  // present when coming from a tournament: /matches/create?tournamentId=...
+  const tournamentId = useSearchParams().get("tournamentId") ?? "";
   const [submitting, setSubmitting] = useState(false);
-  const { tournaments } = useTournamentInfo();
+  const { tournaments, loading: loadingTournaments } = useTournamentInfo();
   const { teams } = useTeamInfo();
 
   const [selectTeam, setSelectTeam] = useState(false);
@@ -23,10 +26,18 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
   const [step, setStep] = useState(0);
   const [selectTournament, setSelectTournament] = useState(false);
   const [selectRound, setSelectRound] = useState(false);
-  const { teamA, teamALogo, teamB, teamBLogo, selectMatchTeam, location, setLocation, round, setRound, date, setDate, time, setTime, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } =
-    useMatchesInfo(onClose);
+  const { teamA, teamAId, teamALogo, teamB, teamBId, teamBLogo, selectMatchTeam, location, setLocation, round, setRound, date, setDate, time, setTime, useTournament, setUseTournament, selectedTournamentId, setSelectedTournamentId, handleSubmit } =
+    useMatchesInfo();
 
   const selectedTournament = tournaments.find((t) => t.id === selectedTournamentId);
+  const isTournamentLocked = Boolean(tournamentId);
+
+  // a linked tournament only ever offers its own teams, even while it is still loading
+  const availableTeams = isTournamentLocked || (useTournament && selectedTournament) ? (selectedTournament?.teams ?? []) : teams;
+
+  // hide the team already picked in the other slot
+  const otherTeamId = activeTeam === "B" ? teamAId : teamBId;
+  const pickableTeams = availableTeams.filter((t) => t.id !== otherTeamId);
 
   useEffect(() => {
     if (tournamentId) {
@@ -35,20 +46,41 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
     }
   }, [tournamentId, setUseTournament, setSelectedTournamentId]);
 
-  const isTournamentLocked = Boolean(tournamentId);
+  // clear any picked team that isn't part of the chosen tournament
+  useEffect(() => {
+    if (!useTournament || !selectedTournament) return;
+
+    const ids = new Set((selectedTournament.teams ?? []).map((t) => t.id));
+    if (teamAId && !ids.has(teamAId)) selectMatchTeam("A", { id: "", name: "", logo: "" });
+    if (teamBId && !ids.has(teamBId)) selectMatchTeam("B", { id: "", name: "", logo: "" });
+  }, [useTournament, selectedTournament, teamAId, teamBId]);
+
+  const openTeamPicker = (slot: "A" | "B") => {
+    if (isTournamentLocked && loadingTournaments) return;
+    if (isTournamentLocked && availableTeams.length === 0) return void toast.error("Add teams to this tournament first");
+
+    setActiveTeam(slot);
+    setSelectTeam(true);
+  };
+
   const onConfirm = async () => {
     if (submitting) return;
+    if (teamAId && teamAId === teamBId) return void toast.error("Pick two different teams");
 
     setSubmitting(true);
     try {
-      await handleSubmit();
-      router.push("/matches");
+      const created: unknown = await handleSubmit();
+      if (created === false) return; // stay on the page so they can fix it
+
+      if (tournamentId) router.back();
+      else router.push("/matches");
     } catch (error) {
-      console.error(error); // stay on the page so they can fix it
+      console.error(error);
     } finally {
       setSubmitting(false);
     }
   };
+
   return (
     <section className="py-10 w-[90%] mx-auto flex flex-col gap-4">
       <div className="flex items-center justify-center">
@@ -63,7 +95,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
         <h2 className="text-[14px] font-medium tracking-tight text-[var(--foreground)]">{step === 0 && "Create match"}</h2>
         <Link href="/matches" aria-label="Back to get started" className=" cursor-pointer touch-manipulation">
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12.75 0.75L6.75 6.75M6.75 6.75L0.75 12.75M6.75 6.75L12.75 12.75M6.75 6.75L0.75 0.75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="white" />
+            <path d="M12.75 0.75L6.75 6.75M6.75 6.75L0.75 12.75M6.75 6.75L12.75 12.75M6.75 6.75L0.75 0.75" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
           </svg>
         </Link>
       </div>
@@ -72,12 +104,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
       <div className="mb-6 border border-[#18191B] rounded-xl py-[20px]">
         <div className="max-w-[80%] mx-auto flex items-center justify-between gap-4">
           <section className="flex flex-col items-center justify-center gap-[8px] flex-1">
-            <span
-              onClick={() => {
-                setActiveTeam("A");
-                setSelectTeam(true);
-              }}
-              className="cursor-pointer">
+            <span onClick={() => openTeamPicker("A")} className="cursor-pointer">
               {teamALogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={teamALogo} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
@@ -100,12 +127,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
           <p className="text-[20px] text-white shrink-0">VS</p>
 
           <section className="flex flex-col items-center justify-center gap-[8px] flex-1">
-            <span
-              onClick={() => {
-                setActiveTeam("B");
-                setSelectTeam(true);
-              }}
-              className="cursor-pointer">
+            <span onClick={() => openTeamPicker("B")} className="cursor-pointer">
               {teamBLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={teamBLogo} alt="" className="w-[32px] h-[32px] rounded-lg object-cover" />
@@ -165,7 +187,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
       </div>
 
       <div className="flex items-center gap-2">
-        <input type="checkbox" checked={useTournament} onChange={(e) => setUseTournament(e.target.checked)} />
+        <input type="checkbox" checked={useTournament} disabled={isTournamentLocked} onChange={(e) => setUseTournament(e.target.checked)} />
         <label className="text-sm text-gray-300">Associate with tournament</label>
       </div>
 
@@ -198,7 +220,6 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
       )}
 
       {/* footer */}
-      {/* footer */}
       <div className="fixed bottom-4 left-0 w-full gap-2">
         <Button type="button" variant="primary" onClick={onConfirm} disabled={submitting} className="!w-[90%] mx-auto py-3 flex items-center justify-center gap-2 disabled:opacity-60">
           {submitting ? (
@@ -215,7 +236,7 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
       {/* modals  */}
       {selectTeam && (
         <SelectTeam
-          teams={useTournament && selectedTournament ? selectedTournament.teams : teams}
+          teams={pickableTeams}
           onClose={() => setSelectTeam(false)}
           onSelect={(team) => {
             // capture the team's id, name and logo from its Firestore document
@@ -231,4 +252,11 @@ function page({ onClose, tournamentId }: CreateMatchFormProps) {
   );
 }
 
-export default page;
+// useSearchParams needs a Suspense boundary for the production build
+export default function CreateMatchPage() {
+  return (
+    <Suspense fallback={null}>
+      <CreateMatch />
+    </Suspense>
+  );
+}
