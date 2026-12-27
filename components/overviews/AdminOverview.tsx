@@ -42,37 +42,37 @@ function AdminOverview() {
         <div className="w-full min-h-[122px] h-full bg-[#141414] border border-[#18191B] rounded-lg flex flex-col gap-[12px] p-[12px]">
           <span>
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="#008000" fill-opacity="0.1" />
+              <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="var(--primary)" fill-opacity="0.1" />
               <path
                 d="M26.4995 28.5C26.2663 25.5685 23.8417 23.2477 20.808 23.0521L19.9995 23C19.7107 23.0076 19.4416 23.0178 19.1877 23.0298C16.1808 23.1723 13.7304 25.5974 13.4995 28.5"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke="#34C759"
+                stroke="var(--primary)"
               />
               <path
                 d="M23.2495 17.25C23.2495 19.0449 21.7944 20.5 19.9995 20.5C18.2046 20.5 16.7495 19.0449 16.7495 17.25C16.7495 15.4551 18.2046 14 19.9995 14C21.7944 14 23.2495 15.4551 23.2495 17.25Z"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke="#34C759"
+                stroke="var(--primary)"
               />
               <path
                 d="M13.5026 16.5C13.1792 15.9948 12.9917 15.3943 12.9917 14.75C12.9917 12.9551 14.4468 11.5 16.2417 11.5C16.6876 11.5 17.1126 11.5898 17.4995 11.7524"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke="#34C759"
+                stroke="var(--primary)"
               />
               <path
                 d="M26.4964 16.5C26.8198 15.9948 27.0073 15.3943 27.0073 14.75C27.0073 12.9551 25.5522 11.5 23.7573 11.5C23.3114 11.5 22.8864 11.5898 22.4995 11.7524"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke="#34C759"
+                stroke="var(--primary)"
               />
-              <path d="M30.0007 25.9996C29.8208 23.7374 27.9995 21.5 25.9995 21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34C759" />
-              <path d="M9.99927 25.9996C10.1792 23.7374 12.0005 21.5 14.0005 21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#34C759" />
+              <path d="M30.0007 25.9996C29.8208 23.7374 27.9995 21.5 25.9995 21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--primary)" />
+              <path d="M9.99927 25.9996C10.1792 23.7374 12.0005 21.5 14.0005 21" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--primary)" />
             </svg>
           </span>
           <p className="text-[20px] text-white">{myTeams.length || 0}</p>
@@ -82,9 +82,9 @@ function AdminOverview() {
         <div className="w-full min-h-[122px] h-full bg-[#141414] border border-[#18191B] rounded-lg flex flex-col gap-[12px] p-[12px]">
           <span>
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="#FF6201" fill-opacity="0.1" />
-              <path d="M24 15C24 17.2091 22.2091 19 20 19C17.7909 19 16 17.2091 16 15C16 12.7909 17.7909 11 20 11C22.2091 11 24 12.7909 24 15Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#FF6201" />
-              <path d="M20 22C15 22 12 24.5 12 27C12 28.1046 12.8954 29 14 29H26C27.1046 29 28 28.1046 28 27C28 24.5 25 22 20 22Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#FF6201" />
+              <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="var(--primary)" fill-opacity="0.1" />
+              <path d="M24 15C24 17.2091 22.2091 19 20 19C17.7909 19 16 17.2091 16 15C16 12.7909 17.7909 11 20 11C22.2091 11 24 12.7909 24 15Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--primary)" />
+              <path d="M20 22C15 22 12 24.5 12 27C12 28.1046 12.8954 29 14 29H26C27.1046 29 28 28.1046 28 27C28 24.5 25 22 20 22Z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--primary)" />
             </svg>
           </span>
           <p className="text-[20px] text-white">{totalPlayers}</p>
@@ -115,23 +115,23 @@ function AdminOverview() {
         <div className="w-full min-h-[122px] h-full bg-[#141414] border border-[#18191B] rounded-lg flex flex-col gap-[12px] p-[12px]">
           <span>
             <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M0 18C0 8.05888 8.05888 0 18 0C27.9411 0 36 8.05888 36 18C36 27.9411 27.9411 36 18 36C8.05888 36 0 27.9411 0 18Z" fill="#FF6201" fill-opacity="0.1" />
+              <path d="M0 18C0 8.05888 8.05888 0 18 0C27.9411 0 36 8.05888 36 18C36 27.9411 27.9411 36 18 36C8.05888 36 0 27.9411 0 18Z" fill="var(--primary)" fill-opacity="0.1" />
               <path
                 d="M23.4167 13.8333C23.4167 15.6743 21.9242 17.1667 20.0833 17.1667C18.2424 17.1667 16.75 15.6743 16.75 13.8333C16.75 11.9924 18.2424 10.5 20.0833 10.5C21.9242 10.5 23.4167 11.9924 23.4167 13.8333Z"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke="#FF6201"
+                stroke="var(--primary)"
               />
-              <path d="M14.6667 17.1667C13.286 17.1667 12.1667 16.0475 12.1667 14.6667C12.1667 13.286 13.286 12.1667 14.6667 12.1667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#FF6201" />
+              <path d="M14.6667 17.1667C13.286 17.1667 12.1667 16.0475 12.1667 14.6667C12.1667 13.286 13.286 12.1667 14.6667 12.1667" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--primary)" />
               <path
                 d="M20.0833 19.6667C16.177 19.6667 13.8333 21.7501 13.8333 23.8334C13.8333 24.7539 14.5328 25.5001 15.3958 25.5001H24.7708C25.6337 25.5001 26.3333 24.7539 26.3333 23.8334C26.3333 21.7501 23.9895 19.6667 20.0833 19.6667Z"
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                stroke="#FF6201"
+                stroke="var(--primary)"
               />
-              <path d="M11.3334 24.666H10.9167C10.2264 24.666 9.66675 24.0264 9.66675 23.2374C9.66675 21.8942 10.7276 20.551 12.5834 19.9678" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="#FF6201" />
+              <path d="M11.3334 24.666H10.9167C10.2264 24.666 9.66675 24.0264 9.66675 23.2374C9.66675 21.8942 10.7276 20.551 12.5834 19.9678" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" stroke="var(--primary)" />
             </svg>
           </span>
           <p className="text-[20px] text-white">{myTournaments.length || 0}</p>
