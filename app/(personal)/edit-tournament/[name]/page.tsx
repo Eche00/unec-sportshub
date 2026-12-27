@@ -98,8 +98,11 @@ export default function EditTournamentPage() {
           </nav>
         </section>
       </section>
-
-      {tab === "overview" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />}
+      {tab === "overview" ? <AdminData tournamentId={tournament.id} teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />}
+      {/* {tab === "fixtures" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
+      {/* {tab === "format" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
+      {/* {tab === "teams" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
+      {/* {tab === "stats" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
     </div>
   );
 }

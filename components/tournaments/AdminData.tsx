@@ -1,6 +1,10 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
+import Addteam from "../ui/emptycomponents/Addteam";
 
 interface AdminDataProps {
+  tournamentId: string;
   teams: number;
   matchdays: number | string;
   goals: number;
@@ -88,7 +92,8 @@ function Icon({ paths, size = 24 }: { paths: string[]; size?: number }) {
   );
 }
 
-function AdminData({ teams, matchdays, goals, assists, onSelect }: AdminDataProps) {
+function AdminData({ tournamentId, teams, matchdays, goals, assists, onSelect }: AdminDataProps) {
+  const [showAddTeam, setShowAddTeam] = useState(false);
   const cards = [
     { label: "Teams", value: teams, icon: statIcons.teams },
     { label: "Matchdays", value: matchdays, icon: statIcons.matchdays },
@@ -115,7 +120,7 @@ function AdminData({ teams, matchdays, goals, assists, onSelect }: AdminDataProp
 
       <section className="w-[90%] mx-auto mt-[16px] border border-[#18191B] rounded-xl px-[16px] divide-y divide-[#18191B]">
         {menuItems.map(({ title, description, paths }) => (
-          <button key={title} type="button" onClick={() => onSelect?.(title)} className="w-full flex items-center gap-[16px] py-[14px] text-left text-white">
+          <button key={title} type="button" onClick={() => (title === "Manage teams" ? setShowAddTeam(true) : onSelect?.(title))} className="w-full flex items-center gap-[16px] py-[14px] text-left text-white">
             <Icon paths={paths} />
             <span className="flex-1 min-w-0">
               <span className="block text-[14px]">{title}</span>
@@ -127,6 +132,8 @@ function AdminData({ teams, matchdays, goals, assists, onSelect }: AdminDataProp
           </button>
         ))}
       </section>
+
+      {showAddTeam && <Addteam tournamentId={tournamentId} onClose={() => setShowAddTeam(false)} />}
     </>
   );
 }
