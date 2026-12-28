@@ -78,7 +78,7 @@ export default function AdminFixtures({ tournament }: { tournament: Tournament }
 
   const side = (name?: string, id?: string, logo?: string) => (
     <div className="flex min-w-0 flex-col items-center gap-2">
-      <img src={logo || tournament.teams.find((t) => t.id === id)?.logo || "/logo.png"} alt="" className="h-[30px] w-[30px] object-contain" />
+      <img src={logo || tournament.teams.find((t) => t.id === id)?.logo || "/logo.png"} alt="" className="h-[30px] w-[30px] object-contain rounded-xl" />
       <p className="w-full truncate text-center text-[12px] uppercase text-white">{name}</p>
     </div>
   );
