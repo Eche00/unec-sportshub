@@ -166,7 +166,7 @@ export default function AddTeamForm({ onClose, tournament }: Props) {
                   onClick={() => toggleTeam(team.id)}
                   aria-pressed={isSelected}
                   className={`flex w-full shrink-0 items-center gap-3 rounded-2xl border bg-[#101010] p-3 text-left ${isSelected ? "border-[var(--primary)]" : "border-[#FFFFFF0D]"}`}>
-                  <img src={team.logo || "/logo.png"} alt="" className="h-16 w-16 shrink-0 object-contain rounded-xl" />
+                  <img src={team.logo || "/logo.png"} alt="" className="h-16 w-16 shrink-0 object-contain rounded-full" />
 
                   <span className="min-w-0 flex-1">
                     <span className="flex items-start gap-2">

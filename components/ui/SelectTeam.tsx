@@ -65,7 +65,7 @@ function SelectTeam({ teams, onClose, onSelect, excludeTeam }: SelectTeamProps) 
           ) : (
             filteredTeams.map(({ team, info }) => (
               <button key={team.id} type="button" onClick={() => onSelect(team)} className="flex w-full shrink-0 items-center gap-3 rounded-2xl border border-[#FFFFFF0D] bg-[#101010] p-3 text-left transition-colors hover:border-[var(--primary)]">
-                <img src={info.logo || "/logo.png"} alt="" className="h-16 w-16 shrink-0 object-contain rounded-xl" />
+                <img src={info.logo || "/logo.png"} alt="" className="h-16 w-16 shrink-0 object-contain rounded-full" />
 
                 <span className="min-w-0 flex-1">
                   <span className="flex items-start gap-2">
