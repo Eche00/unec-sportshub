@@ -42,8 +42,6 @@ function Page() {
 
   const [statView, setStatView] = useState<"goals" | "assists" | "yellowCards" | "redCards">("goals");
 
-  const [openTeam, setOpenTeam] = useState<string | null>(null);
-
   // data
 
   const normalize = (s?: string) => (s ?? "").trim().replace(/\s+/g, " ").toLowerCase();

@@ -48,7 +48,6 @@ export default function Page() {
   if (!match) return <Loader />;
 
   const tabs = ["Formation", "Lineups", "Events"];
-  const tournament = tournaments.find((tournament) => tournament.id === match.tournamentId);
 
   const isMyMatch = !!userInfo?.uid && match?.createdBy === userInfo.uid;
 
@@ -71,7 +70,7 @@ export default function Page() {
 
           {/* Settings Button */}
           {isMyMatch && (
-            <Link href="/settings">
+            <Link href={`/edit-match/${id}`}>
               <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="#0B0B0B" fillOpacity="0.1" />
                 <path d="M23.5 20C23.5 21.933 21.933 23.5 20 23.5C18.067 23.5 16.5 21.933 16.5 20C16.5 18.067 18.067 16.5 20 16.5C21.933 16.5 23.5 18.067 23.5 20Z" strokeWidth="1.5" stroke="white" />

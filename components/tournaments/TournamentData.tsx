@@ -40,7 +40,7 @@ function TournamentData({ teams, matchdays, goals, assists }: TournamentDataProp
 
   return (
     <>
-      <section className="w-[90%] mx-auto grid grid-cols-2 gap-[8px]">
+      <section className="w-[90%] mx-auto grid grid-cols-2 gap-[8px] mb-4">
         {cards.map(({ label, value, icon }) => (
           <div key={label} className="w-full min-h-[122px] bg-[#141414] border border-[#18191B] rounded-lg flex flex-col gap-[12px] p-[12px]">
             <svg width={icon.size} height={icon.size} viewBox={`0 0 ${icon.size} ${icon.size}`} fill="none" aria-hidden="true">
@@ -55,7 +55,7 @@ function TournamentData({ teams, matchdays, goals, assists }: TournamentDataProp
         ))}
       </section>
 
-      {topPlayers.some((p) => p.goals > 0) ? <TopScorers sortedPlayers={topPlayers} /> : <NoTopScorers />}
+      <section className="w-[90%] mx-auto">{topPlayers.some((p) => p.goals > 0) ? <TopScorers sortedPlayers={topPlayers} /> : <NoTopScorers />}</section>
     </>
   );
 }
