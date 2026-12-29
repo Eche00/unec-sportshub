@@ -49,7 +49,7 @@ export default function AdminMatches() {
             <div className="flex items-center gap-2 overflow-x-auto w-full">
               {myMatches.map((match) => (
                 <div className=" shrink-0">
-                  <MatchCard key={match.id} {...match} />
+                  <MatchCard key={match.id} {...match} matchMinute={getMatchTime(match)} />
                 </div>
               ))}
             </div>
@@ -101,24 +101,7 @@ export default function AdminMatches() {
         {hasMatches && (
           <div className="grid gap-4 sm:grid-cols-2">
             {(step === 0 ? liveMatches : step === 1 ? upcomingMatches : finishedMatches).length > 0 ? (
-              (step === 0 ? liveMatches : step === 1 ? upcomingMatches : finishedMatches).map((match) => (
-                <MatchCard
-                  key={match.id}
-                  id={match.id}
-                  name={match.name}
-                  teamA={match.teamA}
-                  teamB={match.teamB}
-                  scoreA={match.scoreA}
-                  scoreB={match.scoreB}
-                  status={match.status}
-                  date={match.date}
-                  time={match.time}
-                  createdBy={match.createdBy}
-                  location={match.location}
-                  tournamentId={match.tournamentId}
-                  matchMinute={getMatchTime(match)}
-                />
-              ))
+              (step === 0 ? liveMatches : step === 1 ? upcomingMatches : finishedMatches).map((match) => <MatchCard key={match.id} {...match} matchMinute={getMatchTime(match)} />)
             ) : (
               <Empty />
             )}

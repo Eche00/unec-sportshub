@@ -10,6 +10,7 @@ import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
 import NoTournamentData from "@/components/ui/NoTournamentData";
 import AdminTournamentTeams from "@/components/tournaments/AdminTournamentTeams";
 import AdminFixtures from "@/components/tournaments/AdminFixtures";
+import AdminTournamentFormat from "@/components/tournaments/AdminTournamentFormat";
 
 type TeamTab = "overview" | "fixtures" | "format" | "teams" | "stats";
 
@@ -54,7 +55,7 @@ export default function EditTournamentPage() {
   return (
     <div className="min-h-screen pb-10 flex flex-col font-medium">
       {/* cover section */}
-      <section className="sticky top-0 w-full h-[270px] mb-4">
+      <section className="sticky top-0 w-full h-[270px] mb-4 z-20">
         <img src={tournament.coverImage || "/default-cover.png"} alt="" className="absolute inset-0 w-full h-[222px] object-cover" />
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent backdrop-blur-xs to-[var(--background)] [mask-image:linear-gradient(to_bottom,transparent,var(--background)_40%)]" />
 
@@ -102,7 +103,7 @@ export default function EditTournamentPage() {
       </section>
       {tab === "overview" && <AdminData tournamentId={tournament.id} teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} />}
       {tab === "fixtures" && <AdminFixtures tournament={tournament} />}
-      {/* {tab === "format" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
+      {tab === "format" && <AdminTournamentFormat tournament={tournament} />}
       {tab === "teams" && <AdminTournamentTeams tournament={tournament} />}
       {/* {tab === "stats" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
     </div>

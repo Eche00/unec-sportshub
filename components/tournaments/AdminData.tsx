@@ -15,7 +15,7 @@ interface AdminDataProps {
 const circle40 = "M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z";
 const circle36 = "M0 18C0 8.05888 8.05888 0 18 0C27.9411 0 36 8.05888 36 18C36 27.9411 27.9411 36 18 36C8.05888 36 0 27.9411 0 18Z";
 
-const statIcons = {
+export const statIcons = {
   teams: {
     size: 40,
     circle: circle40,

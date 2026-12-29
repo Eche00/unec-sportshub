@@ -6,6 +6,7 @@ import { collection, doc, onSnapshot, query, where, writeBatch } from "firebase/
 import toast from "react-hot-toast";
 import { db } from "@/lib/firebase";
 import type { Tournament } from "@/utils/logics/tournaments/useTournamentInfo";
+import NoMatches from "../ui/emptycomponents/NoMatches";
 
 type Fixture = { id: string; teamA?: string; teamB?: string; teamAId?: string; teamBId?: string; teamALogo?: string; teamBLogo?: string; date?: string; time?: string; round?: string; location?: string };
 
@@ -122,7 +123,9 @@ export default function AdminFixtures({ tournament }: { tournament: Tournament }
         {loading ? (
           <div className="h-[132px] animate-pulse rounded-xl bg-[#141414]" />
         ) : dayMatches.length === 0 ? (
-          <p className="py-10 text-center text-[13px] text-[var(--muted)]">No matches on this day. Tap “Fix match” to add one.</p>
+          <div className=" pt-10">
+            <NoMatches />
+          </div>
         ) : (
           dayMatches.map((m) => (
             <article key={m.id} className="rounded-xl border border-[#FFFFFF0D] bg-[#141414] px-4">

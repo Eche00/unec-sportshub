@@ -230,13 +230,24 @@ function Page() {
               const logo = side === "A" ? match.teamALogo : match.teamBLogo;
               return (
                 <div key={side} className={`flex flex-col items-center gap-[8px] ${side === "A" ? "order-1" : "order-3"}`}>
-                  {logo ? <img src={logo} alt="" className="w-[64px] h-[64px] object-contain" /> : <span className="w-[64px] h-[64px] rounded-full border border-[#FF9D00] flex items-center justify-center text-white">{name.slice(0, 2)}</span>}
+                  {logo ? (
+                    <img src={logo} alt="" className="w-[64px] h-[64px] object-contain rounded-full" />
+                  ) : (
+                    <span className="w-[64px] h-[64px] rounded-full border border-[#FF9D00] flex items-center justify-center text-white">{name.slice(0, 2)}</span>
+                  )}
                   <span className="text-[12px] text-white">{name}</span>
                 </div>
               );
             })}
-            <div className="order-2 flex flex-col items-center">
-              <span className="text-[10px] text-[var(--muted)]">{match.status === "upcoming" ? match.round : getMatchTime(match)}</span>
+            <div className="order-2 flex flex-col items-center gap-[2px]">
+              {match.status === "upcoming" ? (
+                <span className="text-[10px] text-[var(--muted)]">{match.round}</span>
+              ) : (
+                <>
+                  <span className="text-[#FB831C] text-xs font-medium mb-1">{getMatchTime(match)}</span>
+                  <span className="text-[10px] uppercase text-[var(--muted)]">{match.status === "halftime" ? "Half time" : match.status === "finished" ? "Full time" : match.currentHalf === 2 ? "2nd half" : "1st half"}</span>
+                </>
+              )}
               <p className="text-[24px] text-white">{match.status === "upcoming" ? "VS" : `${match.scoreA} - ${match.scoreB}`}</p>
             </div>
           </section>
@@ -253,7 +264,7 @@ function Page() {
             <div className="grid grid-cols-2 gap-[12px]">
               {sides.map((side) => (
                 <div key={side} onClick={() => open("goal", side, "goalType")} className={`${tile} from-[#03A403] to-[#008000]`}>
-                  <img src="/football.png" alt="" className="w-[32px] h-[32px] object-cover" />
+                  <img src="/football.png" alt="" className="w-[32px] h-[32px] object-cover rounded-full" />
                   <span className="text-[16px] text-white">Goal</span>
                   <span className={watermark}>Goal</span>
                 </div>

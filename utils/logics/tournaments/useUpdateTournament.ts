@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { arrayRemove, arrayUnion, collection, deleteDoc, doc, updateDoc, writeBatch, DocumentData } from "firebase/firestore";
+import { arrayRemove, arrayUnion, collection, deleteDoc, doc, runTransaction, updateDoc, writeBatch, DocumentData } from "firebase/firestore";
 import toast from "react-hot-toast";
 import { db } from "@/lib/firebase";
 import { uploadImage, validateImage } from "../uploadImage";
@@ -19,6 +19,69 @@ export const uploadTournamentImages = async (logo?: File | null, cover?: File | 
   const [logoUrl, coverUrl] = await Promise.all([logo ? uploadImage(logo, TOURNAMENT_LOGO_TRANSFORM) : undefined, cover ? uploadImage(cover, TOURNAMENT_COVER_TRANSFORM) : undefined]);
 
   return { logo: logoUrl, coverImage: coverUrl };
+};
+
+/* TABLE STATS */
+export type TeamStat = "played" | "won" | "drawn" | "lost" | "points";
+
+// points given for each result
+const RESULT_POINTS = { won: 3, drawn: 1, lost: 0 };
+
+// reads the latest teams before saving, so quick edits don't overwrite each other
+export const updateTeamStat = async (tournamentId: string, teamId: string, stat: TeamStat, value: number) => {
+  try {
+    const ref = doc(db, "tournaments", tournamentId);
+
+    await runTransaction(db, async (transaction) => {
+      const snap = await transaction.get(ref);
+      if (!snap.exists()) throw new Error("Tournament not found");
+
+      const teams = ((snap.data().teams ?? []) as Team[]).map((team) => {
+        if (team.id !== teamId) return team;
+
+        const next = { ...team, [stat]: value };
+
+        if (stat === "won" || stat === "drawn" || stat === "lost") {
+          const change = value - (team[stat] ?? 0);
+          next.played = Math.max(0, (team.played ?? 0) + change);
+          next.points = Math.max(0, (team.points ?? 0) + change * RESULT_POINTS[stat]);
+        }
+
+        return next;
+      });
+
+      transaction.update(ref, { teams });
+    });
+
+    return true;
+  } catch (error) {
+    console.error(error);
+    toast.error("Failed to update table");
+    return false;
+  }
+};
+/* TOURNAMENT PLAYER STATS: stored in the tournament's topScorers list */
+export type PlayerStat = "goals" | "assists" | "yellowCards" | "redCards";
+
+export const recordTournamentStat = async (
+  tournamentId: string,
+  player: { id: string; playerName: string; teamId: string; teamName: string },
+  stat: PlayerStat,
+  change: 1 | -1 = 1, // use -1 when an event is removed
+) => {
+  const ref = doc(db, "tournaments", tournamentId);
+
+  await runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists()) throw new Error("Tournament not found");
+
+    const list = (snap.data().topScorers ?? []) as TopScorer[];
+    const found = list.find((p) => p.id === player.id);
+    const entry: TopScorer = found ?? { ...player, goals: 0, assists: 0, yellowCards: 0, redCards: 0 };
+    const updated = { ...entry, [stat]: Math.max(0, (entry[stat] ?? 0) + change) };
+
+    transaction.update(ref, { topScorers: found ? list.map((p) => (p.id === player.id ? updated : p)) : [...list, updated] });
+  });
 };
 
 type FixtureInput = { teamAId: string; teamBId: string; date: string; time: string; round?: Round; location?: string };

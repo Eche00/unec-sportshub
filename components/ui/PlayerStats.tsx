@@ -14,7 +14,7 @@ interface PlayerStatsProps {
 
 function PlayerStats({ player }: PlayerStatsProps) {
   const { userInfo } = useUserInfo();
-  const { filteredMatches } = useMatchesInfo();
+  const { filteredMatches, getMatchTime } = useMatchesInfo();
   const { teams, isLoading: teamsLoading } = useTeamInfo();
 
   const calculateRating = () => {
@@ -171,7 +171,7 @@ function PlayerStats({ player }: PlayerStatsProps) {
           <div className="flex items-center gap-2 overflow-x-auto w-full">
             {playerMatches.map((match) => (
               <div key={match.id} className="shrink-0">
-                <PlayerMatchCard {...match} />
+                <PlayerMatchCard {...match} matchMinute={getMatchTime(match)} />
               </div>
             ))}
             {!teamsLoading && playerMatches.length === 0 && <NoMatches />}

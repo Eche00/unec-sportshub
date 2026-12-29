@@ -2,18 +2,73 @@
 
 import { useEffect, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
-
-import { doc, updateDoc, runTransaction, arrayUnion, increment, Timestamp } from "firebase/firestore";
-
+import { doc, getDoc, updateDoc, runTransaction, arrayUnion, increment, Timestamp } from "firebase/firestore";
 import toast from "react-hot-toast";
-
 import { db } from "@/lib/firebase";
-import { Matches, MatchEvent } from "./useMatchesInfo";
+import type { Matches, MatchEvent } from "./useMatchesInfo";
+import type { TopScorer } from "../tournaments/useTournamentInfo";
 
 type UseUpdateMatchParams = { match: Matches | null; setMatch: Dispatch<SetStateAction<Matches | null>>; currentMatch?: Matches; setLoading: Dispatch<SetStateAction<boolean>>; onClose?: () => void };
 
 // an event that is still being filled in through the popups
 type EventDraft = Omit<MatchEvent, "id">;
+
+//  TOURNAMENT STATS (saved in the tournament's topScorers list)
+
+type StatChange = { id: string; playerName: string; teamId: string; teamName: string; stat: "goals" | "assists" | "yellowCards" | "redCards" };
+
+// which players gain what from one match event
+const statsFromEvent = (event: MatchEvent, match: Matches) => {
+  const changes: StatChange[] = [];
+  if (!event.team) return changes;
+
+  const teamId = (event.team === "A" ? match.teamAId : match.teamBId) ?? "";
+  const teamName = event.team === "A" ? match.teamA : match.teamB;
+
+  const add = (id: string | undefined, playerName: string | undefined, stat: StatChange["stat"]) => {
+    if (id && playerName) changes.push({ id, playerName, teamId, teamName, stat });
+  };
+
+  // own goals count for the score, not for the player
+  if (event.type === "goal" && event.goalType !== "owngoal") {
+    add(event.playerId, event.player, "goals");
+    add(event.assistId, event.assist, "assists");
+  }
+  if (event.type === "yellow") add(event.playerId, event.player, "yellowCards");
+  if (event.type === "red") add(event.playerId, event.player, "redCards");
+
+  return changes;
+};
+
+// step is 1 to add, -1 to undo
+const applyStats = (current: TopScorer[], changes: StatChange[], step: 1 | -1) =>
+  changes.reduce((list, { stat, ...player }) => {
+    const found = list.find((p) => p.id === player.id);
+    const entry: TopScorer = found ?? { ...player, goals: 0, assists: 0, yellowCards: 0, redCards: 0 };
+    const updated = { ...entry, [stat]: Math.max(0, (entry[stat] ?? 0) + step) };
+
+    return found ? list.map((p) => (p.id === player.id ? updated : p)) : [...list, updated];
+  }, current);
+
+const addTournamentStats = async (tournamentId: string, changes: StatChange[]) => {
+  const ref = doc(db, "tournaments", tournamentId);
+
+  await runTransaction(db, async (transaction) => {
+    const snap = await transaction.get(ref);
+    if (!snap.exists()) return;
+
+    transaction.update(ref, { topScorers: applyStats(snap.data().topScorers ?? [], changes, 1) });
+  });
+};
+
+//  PLAYER PROFILE STATS (saved in players/{id}.statistics)
+
+// countedInProfile marks events that were added to profiles, so undo only takes those back
+type CountedEvent = MatchEvent & { countedInProfile?: boolean };
+
+const statFields = { goals: "goalsScored", assists: "assists", yellowCards: "yellowCards", redCards: "redCards" } as const;
+
+const playerUpdate = ({ stat }: StatChange, step: 1 | -1) => ({ [`statistics.${statFields[stat]}`]: increment(step) });
 
 const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: UseUpdateMatchParams) => {
   const [timerNow, setTimerNow] = useState(Date.now());
@@ -83,13 +138,36 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
     if (saved) setMatch((prev) => (prev?.id === id ? { ...prev, ...data } : prev));
   };
 
+  // stops the clock, using the time of the match with this id (not just the one on screen)
+  const stopClock = async (id: string, data: Partial<Matches>, successMessage: string, errorMessage: string) => {
+    let target = activeMatch?.id === id ? activeMatch : null;
+
+    if (!target) {
+      try {
+        const snap = await getDoc(doc(db, "matches", id));
+        if (snap.exists()) target = { ...(snap.data() as Omit<Matches, "id">), id };
+      } catch (error) {
+        console.error(error);
+      }
+    }
+
+    // without the match we'd save the wrong time, so change nothing
+    if (!target) {
+      toast.error(errorMessage);
+      return;
+    }
+
+    await changeStatus(id, { ...data, timerStartedAt: null, elapsedSeconds: getElapsedSeconds(target) }, successMessage, errorMessage);
+  };
+
   const startMatch = (id: string) => changeStatus(id, { status: "live", isLive: true, isHalftime: false, currentHalf: 1, timerStartedAt: Timestamp.now(), elapsedSeconds: 0 }, "Match started", "Failed to start match");
 
-  const pauseMatch = (id: string) => changeStatus(id, { status: "halftime", isLive: false, isHalftime: true, timerStartedAt: null, elapsedSeconds: matchElapsedSeconds }, "Halftime", "Failed to pause match");
+  const pauseMatch = (id: string) => stopClock(id, { status: "halftime", isLive: false, isHalftime: true }, "Halftime", "Failed to pause match");
 
+  // elapsedSeconds is left alone, so the clock carries on from half time
   const continueMatch = (id: string) => changeStatus(id, { status: "live", isLive: true, isHalftime: false, currentHalf: 2, timerStartedAt: Timestamp.now() }, "Second half started", "Failed to start second half");
 
-  const endMatch = (id: string) => changeStatus(id, { status: "finished", isLive: false, isHalftime: false, timerStartedAt: null, elapsedSeconds: matchElapsedSeconds }, "Match ended", "Failed to end match");
+  const endMatch = (id: string) => stopClock(id, { status: "finished", isLive: false, isHalftime: false }, "Match ended", "Failed to end match");
 
   // same actions for the match on screen (kept so existing components still work)
   const handleStartMatch = async () => {
@@ -139,7 +217,7 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
     }
 
     // Firestore rejects undefined values
-    const event = { ...Object.fromEntries(Object.entries(details).filter(([_, value]) => value !== undefined)), id: Date.now().toString() } as MatchEvent;
+    const event = { ...Object.fromEntries(Object.entries(details).filter(([_, value]) => value !== undefined)), id: Date.now().toString(), countedInProfile: true } as CountedEvent;
     const score = event.type === "goal" && event.team ? { [`score${event.team}`]: increment(1) } : {};
 
     // not awaited, so the screen doesn't wait on a slow network
@@ -147,6 +225,22 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
       console.error(error);
       toast.error("Failed to save event");
     });
+
+    const changes = statsFromEvent(event, match);
+
+    changes.forEach((change) => {
+      updateDoc(doc(db, "players", change.id), playerUpdate(change, 1)).catch((error) => {
+        console.error(error);
+        toast.error(`Failed to update ${change.playerName}'s stats`);
+      });
+    });
+
+    if (match.tournamentId && changes.length) {
+      addTournamentStats(match.tournamentId, changes).catch((error) => {
+        console.error(error);
+        toast.error("Failed to update tournament stats");
+      });
+    }
 
     return true;
   };
@@ -190,7 +284,7 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
     return recordEvent({ type: "commentary", text: text.trim(), minute: match?.status === "upcoming" ? undefined : currentMinute() });
   };
 
-  // removes the event, and takes the score back if it was a goal
+  // removes the event, and takes back the score, tournament and player stats
   const undoEvent = async (eventId: string) => {
     if (!match) return;
 
@@ -198,13 +292,27 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
       const ref = doc(db, "matches", match.id);
 
       await runTransaction(db, async (transaction) => {
-        const list: MatchEvent[] = (await transaction.get(ref)).data()?.events || [];
+        const list: CountedEvent[] = (await transaction.get(ref)).data()?.events || [];
         const event = list.find((item) => item.id === eventId);
 
         if (!event) return; // already undone
 
+        const changes = statsFromEvent(event, match);
+        const tournamentRef = match.tournamentId && changes.length ? doc(db, "tournaments", match.tournamentId) : null;
+        // every read has to happen before the first write
+        const tournament = tournamentRef ? await transaction.get(tournamentRef) : null;
+        const players = event.countedInProfile ? await Promise.all(changes.map(async (change) => ({ change, snap: await transaction.get(doc(db, "players", change.id)) }))) : [];
+
         const score = event.type === "goal" && event.team ? { [`score${event.team}`]: increment(-1) } : {};
         transaction.update(ref, { events: list.filter((item) => item.id !== eventId), ...score });
+
+        if (tournamentRef && tournament?.exists()) {
+          transaction.update(tournamentRef, { topScorers: applyStats(tournament.data().topScorers ?? [], changes, -1) });
+        }
+
+        players.forEach(({ change, snap }) => {
+          if (snap.exists()) transaction.update(snap.ref, playerUpdate(change, -1));
+        });
       });
     } catch (error) {
       console.error(error);
@@ -229,13 +337,11 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
   return {
     matchElapsedSeconds,
     getMatchTime,
-
     events,
     setEvents,
     newEvent,
     setNewEvent,
     addEvent,
-
     draft,
     beginEvent,
     updateDraft,
@@ -244,16 +350,13 @@ const useUpdateMatch = ({ match, setMatch, currentMatch, setLoading, onClose }: 
     addTeamEvent,
     addCommentary,
     undoEvent,
-
     handleManageChange,
     handleManageMatch,
     handleUpdateMatch,
-
     startMatch,
     pauseMatch,
     continueMatch,
     endMatch,
-
     handleStartMatch,
     handleHalftime,
     handleContinueMatch,
