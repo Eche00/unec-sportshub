@@ -1,8 +1,9 @@
 import React from "react";
-import { TournamentPlayer } from "./TournamentData";
+import PlayerAvatar from "./PlayerAvatar";
+import { TopScorer } from "@/utils/logics/tournaments/useTournamentInfo";
 
 interface tournamentProps {
-  sortedPlayers: TournamentPlayer[];
+  sortedPlayers: TopScorer[];
 }
 function TopScorers({ sortedPlayers }: tournamentProps) {
   const topThreePlayers = sortedPlayers.slice(0, 3);
@@ -67,13 +68,13 @@ function TopScorers({ sortedPlayers }: tournamentProps) {
       <div className="flex max-w-[340px] h-[320px] w-full mx-auto absolute top-0 left-1/2 -translate-x-1/2">
         {/* scorers  */}
         <span className="absolute left-5 bottom-32 z-10 flex flex-col items-center">
-          <img src="/male.png" alt="" className=" w-[64px] h-[64px] rounded-full object-cover border-[2px] border-[var(--primary)]" />
+          <PlayerAvatar player={topThreePlayers[1]} />
           <span className=" text-white text-[12px]">{topThreePlayers[1]?.playerName.slice(0, 10) ?? "--"}</span>
           <span className=" text-[var(--muted)] text-[10px]">{topThreePlayers[1]?.goals ?? 0} goals</span>
         </span>
 
         <span className="absolute left-1/2 -translate-x-1/2 bottom-40 z-20 flex flex-col items-center">
-          <img src="/male.png" alt="" className=" w-[64px] h-[64px] rounded-full object-cover border-[2px] border-[var(--primary)]" />
+          <PlayerAvatar player={topThreePlayers[0]} />
           <span className=" text-white text-[12px]">{topThreePlayers[0]?.playerName.slice(0, 10) ?? "--"}</span>
           <span className=" text-[var(--muted)] text-[10px]">{topThreePlayers[0]?.goals ?? 0} oals</span>
 
@@ -123,7 +124,7 @@ function TopScorers({ sortedPlayers }: tournamentProps) {
         </span>
 
         <span className="absolute right-5 bottom-27 z-10 flex flex-col items-center">
-          <img src="/male.png" alt="" className=" w-[64px] h-[64px] rounded-full object-cover border-[2px] border-[var(--primary)]" />
+          <PlayerAvatar player={topThreePlayers[2]} />
           <span className=" text-white text-[12px]">{topThreePlayers[2]?.playerName.slice(0, 10) ?? "--"}</span>
           <span className=" text-[var(--muted)] text-[10px]">{topThreePlayers[2]?.goals ?? 0} goals</span>
         </span>

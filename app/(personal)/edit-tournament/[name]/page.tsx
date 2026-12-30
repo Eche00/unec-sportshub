@@ -7,11 +7,12 @@ import Loader from "@/components/ui/Loader";
 import Empty from "@/components/ui/Empty";
 import AdminData from "@/components/tournaments/AdminData";
 import useTournamentInfo from "@/utils/logics/tournaments/useTournamentInfo";
-import NoTournamentData from "@/components/ui/NoTournamentData";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 import AdminTournamentTeams from "@/components/tournaments/AdminTournamentTeams";
 import AdminFixtures from "@/components/tournaments/AdminFixtures";
 import AdminTournamentFormat from "@/components/tournaments/AdminTournamentFormat";
 import Guidelines from "@/components/tournaments/Guidelines";
+import Stats from "@/components/tournaments/Stats";
 
 type TeamTab = "overview" | "fixtures" | "format" | "teams" | "stats";
 
@@ -31,24 +32,18 @@ export default function EditTournamentPage() {
   const [tab, setTab] = useState<TeamTab>("overview");
   const [guidelines, setGuidelines] = useState(false);
   const { tournaments, loading } = useTournamentInfo();
+  const { matches } = useMatchesInfo();
 
   if (loading) return <Loader />;
 
   const tournament = tournaments.find((item) => normalize(item.name) === normalize(tournamentName));
   if (!tournament) return <Empty />;
 
-  // goals and assists for players who are in a squad
-  const recordedStats = tournament.topScorers ?? [];
-  let goals = 0;
-  let assists = 0;
-
-  tournament.teams.forEach((team) => {
-    (team.squad ?? []).forEach((player) => {
-      const stats = recordedStats.find((stat) => (stat.id && stat.id === player.id) || ("playerId" in stat && stat.playerId && stat.playerId === player.id) || (stat.playerName && normalize(stat.playerName) === normalize(player.name)));
-      goals += Number(stats?.goals ?? 0);
-      assists += Number(stats?.assists ?? 0);
-    });
-  });
+  // goals and assists from this tournament's matches
+  const tournamentMatches = matches.filter((m) => m.tournamentId === tournament.id);
+  const events = tournamentMatches.flatMap((m) => m.events ?? []);
+  const goals = tournamentMatches.reduce((sum, m) => sum + (m.scoreA ?? 0) + (m.scoreB ?? 0), 0);
+  const assists = events.filter((e) => e.type === "goal" && e.assist).length;
 
   const matchdays = tournament.startDate && tournament.endDate ? Math.ceil((new Date(tournament.endDate).getTime() - new Date(tournament.startDate).getTime()) / 86_400_000) + 1 : "--";
 
@@ -123,7 +118,7 @@ export default function EditTournamentPage() {
       {tab === "fixtures" && <AdminFixtures tournament={tournament} />}
       {tab === "format" && <AdminTournamentFormat tournament={tournament} />}
       {tab === "teams" && <AdminTournamentTeams tournament={tournament} />}
-      {/* {tab === "stats" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
+      {tab === "stats" && <Stats tournament={tournament} matches={tournamentMatches} />}
 
       {guidelines && <Guidelines tournament={tournament} setGuidelines={setGuidelines} />}
     </div>

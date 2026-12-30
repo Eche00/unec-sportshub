@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 import { db } from "@/lib/firebase";
 import type { Tournament } from "@/utils/logics/tournaments/useTournamentInfo";
 import NoMatches from "../ui/emptycomponents/NoMatches";
+import useMatchesInfo from "@/utils/logics/matches/useMatchesInfo";
 
 type Fixture = { id: string; teamA?: string; teamB?: string; teamAId?: string; teamBId?: string; teamALogo?: string; teamBLogo?: string; date?: string; time?: string; round?: string; location?: string };
 
@@ -31,6 +32,7 @@ export default function AdminFixtures({ tournament }: { tournament: Tournament }
   const [loading, setLoading] = useState(true);
   const [picked, setPicked] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const { handleClick } = useMatchesInfo();
 
   useEffect(
     () =>
@@ -129,7 +131,7 @@ export default function AdminFixtures({ tournament }: { tournament: Tournament }
         ) : (
           dayMatches.map((m) => (
             <article key={m.id} className="rounded-xl border border-[#FFFFFF0D] bg-[#141414] px-4">
-              <div className="grid grid-cols-3 items-center py-4">
+              <div className="grid grid-cols-3 items-center py-4" onClick={() => handleClick(m.id)}>
                 {side(m.teamA, m.teamAId, m.teamALogo)}
                 <div className="flex flex-col items-center gap-1">
                   <span className="text-[10px] uppercase text-[var(--muted)]">{m.round?.replace("Round of", "RO")}</span>

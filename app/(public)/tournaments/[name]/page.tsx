@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowDropDown, Close, EmojiEvents, EventBusy } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { useParams, useRouter } from "next/navigation";
 import Loader from "@/components/ui/Loader";
@@ -200,7 +199,7 @@ function Page() {
 
       {activeTab === "teams" && <TournamentTeams tournament={tournament} />}
 
-      {activeTab === "stats" && <Stats tournament={tournament} />}
+      {activeTab === "stats" && <Stats tournament={tournament} matches={tournamentMatches} />}
       {guidelines && <Guidelines tournament={tournament} setGuidelines={setGuidelines} />}
     </div>
   );

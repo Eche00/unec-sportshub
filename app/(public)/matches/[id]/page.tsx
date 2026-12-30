@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { SportsSoccer } from "@mui/icons-material";
 import Loader from "@/components/ui/Loader";
@@ -17,21 +17,10 @@ import { useUserInfo } from "@/utils/logics/userinfo";
 // "2026-12-29" -> "Tue, Dec 29" (T00:00 keeps it in local time)
 const formatDate = (date: string) => new Date(`${date}T00:00`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
 
-const cardIcon = (
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M8 13.5H16M8 8.5H12" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    <path
-      d="M6.09881 19C4.7987 18.8721 3.82475 18.4816 3.17157 17.8284C2 16.6569 2 14.7712 2 11V10.5C2 6.72876 2 4.84315 3.17157 3.67157C4.34315 2.5 6.22876 2.5 10 2.5H14C17.7712 2.5 19.6569 2.5 20.8284 3.67157C22 4.84315 22 6.72876 22 10.5V11C22 14.7712 22 16.6569 20.8284 17.8284C19.6569 19 14 19 14 19C13.4395 19.0125 12.9931 19.0551 12.5546 19.155C11.3562 19.4309 10.2465 20.0441 9.14987 20.5789C7.58729 21.3408 6.806 21.7218 6.31569 21.3651C5.37769 20.6665 6.29454 18.5019 6.5 17.5"
-      stroke="white"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-    />
-  </svg>
-);
-
 export default function Page() {
   const params = useParams();
   const id = params?.id as string;
+  const router = useRouter();
   const { userInfo } = useUserInfo();
 
   const { match, statusStyles, getMatchById, getMatchTime } = useMatchesInfo();
@@ -50,9 +39,15 @@ export default function Page() {
   const tabs = ["Formation", "Lineups", "Events"];
 
   const isMyMatch = !!userInfo?.uid && match?.createdBy === userInfo.uid;
+  const tournament = tournaments.find((t) => t.id === match.tournamentId);
 
   return (
     <main className="min-h-screen text-white pb-8 z-20">
+      {tournament && (
+        <Link href={`/tournaments/${encodeURIComponent(tournament.name)}`} className="absolute left-1/2 top-1/2 max-w-[60%] -translate-x-1/2 -translate-y-1/2 truncate text-[16px] font-medium text-white">
+          {tournament.name}
+        </Link>
+      )}
       <section className="w-full h-[350px] sticky top-0 z-20">
         <img src="/default-cover.png" alt="" className="absolute inset-0 w-full h-[150px] object-cover" />
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent backdrop-blur-xs to-[var(--background)] [mask-image:linear-gradient(to_bottom,transparent,var(--background)_40%)]" />
@@ -60,13 +55,13 @@ export default function Page() {
         {/* navigation */}
         <div className="relative w-[90%] h-[130px] mx-auto flex items-center justify-between overflow-hidden z-20">
           {/* Back Button */}
-          <Link href="/">
+          <button onClick={() => router.back()}>
             <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="#0B0B0B" fillOpacity="0.1" />
               <path d="M13.5 20.002H27" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
               <path d="M18.9999 26.002C18.9999 26.002 13 21.583 13 20.0019C13 18.4208 19 14.002 19 14.002" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" stroke="white" />
             </svg>
-          </Link>
+          </button>
 
           {/* Settings Button */}
           {isMyMatch && (
