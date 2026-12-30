@@ -11,6 +11,7 @@ import NoTournamentData from "@/components/ui/NoTournamentData";
 import AdminTournamentTeams from "@/components/tournaments/AdminTournamentTeams";
 import AdminFixtures from "@/components/tournaments/AdminFixtures";
 import AdminTournamentFormat from "@/components/tournaments/AdminTournamentFormat";
+import Guidelines from "@/components/tournaments/Guidelines";
 
 type TeamTab = "overview" | "fixtures" | "format" | "teams" | "stats";
 
@@ -28,6 +29,7 @@ export default function EditTournamentPage() {
   const params = useParams<{ name: string }>();
   const tournamentName = decodeURIComponent(params.name);
   const [tab, setTab] = useState<TeamTab>("overview");
+  const [guidelines, setGuidelines] = useState(false);
   const { tournaments, loading } = useTournamentInfo();
 
   if (loading) return <Loader />;
@@ -54,6 +56,7 @@ export default function EditTournamentPage() {
 
   return (
     <div className="min-h-screen pb-10 flex flex-col font-medium">
+      <h1 className=" fixed top-0 z-40 left-1/2 -translate-x-1/2 font-bold bg-[var(--primary)]/80 rounded-b-xl py-1 px-3">MANAGE</h1>
       {/* cover section */}
       <section className="sticky top-0 w-full h-[270px] mb-4 z-20">
         <img src={tournament.coverImage || "/default-cover.png"} alt="" className="absolute inset-0 w-full h-[222px] object-cover" />
@@ -69,7 +72,7 @@ export default function EditTournamentPage() {
           </Link>
           {/* buttons */}
           <div className="flex flex-col items-center gap-4">
-            <button>
+            <Link href={`/tournaments/${tournament.name}/settings`}>
               <svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M0 20C0 8.95431 8.95431 0 20 0C31.0457 0 40 8.95431 40 20C40 31.0457 31.0457 40 20 40C8.95431 40 0 31.0457 0 20Z" fill="#0B0B0B" fillOpacity="0.1" />
                 <path d="M23.5 20C23.5 21.933 21.933 23.5 20 23.5C18.067 23.5 16.5 21.933 16.5 20C16.5 18.067 18.067 16.5 20 16.5C21.933 16.5 23.5 18.067 23.5 20Z" strokeWidth="1.5" stroke="white" />
@@ -80,8 +83,8 @@ export default function EditTournamentPage() {
                   stroke="white"
                 />
               </svg>
-            </button>
-            <button>
+            </Link>
+            <button onClick={() => setGuidelines(true)}>
               <svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 11H20" />
                 <path d="M12 15H16" />
@@ -121,6 +124,8 @@ export default function EditTournamentPage() {
       {tab === "format" && <AdminTournamentFormat tournament={tournament} />}
       {tab === "teams" && <AdminTournamentTeams tournament={tournament} />}
       {/* {tab === "stats" ? <AdminData teams={tournament.teams.length} matchdays={matchdays} goals={goals} assists={assists} /> : <NoTournamentData />} */}
+
+      {guidelines && <Guidelines tournament={tournament} setGuidelines={setGuidelines} />}
     </div>
   );
 }
